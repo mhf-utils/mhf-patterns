@@ -49,16 +49,35 @@ struct PoogieStats {
     u8 willpowerLevel;
 };
 
+// Save copy of GameWork's MytraData (0xF0 bytes, Lb_mytra_Save copies it back to save +0x1fc64). Field names
+// after the GameContextFlags fields of mhfo-hd.dll (mytra_*).
 struct MytraData {
     s32 isInitFlag;
-    u8  unk04[66];
-    u16 poogieSkillCuffs[6];
-    u8  unk52[3];
+    u8  eventBits[66];               // mytra_event_bits: Lb_mytra_GetEvent / lb_mytra_get_event_from_save bit array
+    u16 poogieSkillCuffs[6];         // mytra_pig_skill_cuff_item_ids
+    u16 pigEx2Counters;              // mytra_pig_ex2_counters
+    u8  unk54;
     PoogieStats poogieStats[3];
-    u8  unk5E[132];
+    u8  pigProgressAndBoardBits[5];  // mytra_pig_progress_and_board_bits
+    u8  unk63[3];
+    u16 catShopGrades;               // mytra_cat_shop_grades
+    u8  unk68[0x2E];
+    u8  catErrandRankAndKind;        // mytra_cat_errand_rank_and_kind
+    u8  catShopAdjustStates[5];      // mytra_cat_shop_adjust_states
+    u8  catShopTargetSelectors[5];   // mytra_cat_shop_target_selectors: rerolled daily by mytra_cat_shop_targets_daily_reroll
+    u8  unkA1[0x19];
+    u8  catShopStateBits[10];        // mytra_cat_shop_state_bits (highest bit seen 0x4E)
+    u16 managerCostumesPacked;       // mytra_manager_costumes_packed
+    u16 managerClothesPointsPacked;  // mytra_manager_clothes_points_packed
+    u8  unkC8[8];
+    u8  poogieFeedState[3];          // mytra_poogie_feed_state
+    u8  unkD3[0xC];
+    u8  managerNameIndices[3];       // mytra_manager_name_indices
     s8  sisterFavor[3];
     s8  sisterGauge2[3];
-    u8  unkE8[8];
+    u8  unkE8[3];
+    u8  stampPointsPacked;           // mytra_stamp_points_packed
+    u8  unkEC[4];
 };
 
 bitfield HidenFlags {
@@ -110,7 +129,7 @@ struct Halk {
     u8   attack;
     u8   defense;
     u8   intellect;
-    u8   books[3];
+    u8   books[3];        // halk_equipped_skill_ids: copied into pl_halkSkillIds[0..2] when the Halk enters a quest
     u8   unk61;
     u8   elementNone;
     u8   elementFire;
@@ -300,14 +319,14 @@ OptionFlags optionFlags @ 0xB4;
 EquipSlot equipmentBox[4500] @ 0x124;
 ItemStack itemBox[7000] @ 0x11A64;
 
-u32 progressFlagBits[8] @ 0x1F524;
+u32 questClearedBits[10] @ 0x1F524;   // quest_cleared_bits: one bit per entry of the quest-id table 0x11858518 (313 ids), quest_id_save_flag_is_set / quest_clear_bit_set
 u32 playtime @ 0x1F564;
 EquipSlot equipped[6] @ 0x1F608;
 u8 saveVersion @ 0x1F669;
 u8 characterCommentPrefix[3] @ 0x1F6B0;
-char characterComment[0x1D] @ 0x1F6B3;
+char characterComment[0x62] @ 0x1F6B3;   // profile_comment: 0x62 bytes edited / copied by profile_comment_edit_open, menu_soft_keyboard_profile_text_edit
 WeaponClass weaponClass @ 0x1F715;
-EquipSetSlots equipSet @ 0x1F716;
+EquipSetSlots equipSet @ 0x1F716;   // equipped_box_indices: equip box indices (gSaveDataPtr->equip_box + equipped_box_indices[0] = weapon)
 u16 absRanSuuSeeds[4] @ 0x1F722;
 u8 houseTier[5] @ 0x1FB6C;
 MytraData mytra @ 0x1FCB4;
@@ -326,7 +345,7 @@ u8 rastaGuildLoyalty @ 0x1FDE0;
 u8 rastaGuildCred @ 0x1FDE1;
 u8 rastaHuntBits[6] @ 0x1FDE2;
 
-u16 hr @ 0x1FDF6;
+u16 hr @ 0x1FDF6;   // plain in the file; in memory mhfo-hd.dll keeps it XORed (GameContextFlags.hunter_rank_xor ^ g_hunter_rank_xor_key)
 u8 currentSeason @ 0x1FDF8;
 u8 currentDay @ 0x1FDF9;
 u32 grp @ 0x1FDFC;
@@ -346,12 +365,13 @@ LegendRastaContract legendRastaContract0 @ 0x1FFA6;
 u32 hasyuCPoints @ 0x20014;
 
 ArenaPet arenaPets[3] @ 0x20098;
-u16 arenaCounts[2] @ 0x200EC;
+u16 arenaTotalWins @ 0x200EC;     // arena_total_wins (the param_1 == 0 branch also adds to ArenaPetRecord.wins)
+u16 arenaTotalLosses @ 0x200EE;   // arena_total_losses
 u32 arenaTotalMinutes @ 0x200F0;
 
 s32 dojoTrainingPoints @ 0x200F4;
 s32 dojoBestScores[28] @ 0x20394;
-u32 dojoBestTimes[28] @ 0x20438;
+u32 dojoBestTimes[28] @ 0x20438;   // dojo_quest_best_clear_times: order of g_dojoQuestTimeLimits 0x11886d60 (quest ids 101-109, 201-205, 10001-10009, 10101-10105)
 
 u32 cp @ 0x212E4;
 u32 famousPoints @ 0x212E8;
@@ -408,3 +428,25 @@ ItemStack pouchAmmo[10] @ 0x23F18;
 PresetName presetNames[24] @ 0x23F68;
 PresetItems presetItems[24] @ 0x24148;
 PresetQuantities presetQuantities[24] @ 0x246E8;
+
+// Read-mostly fields typed 2026-12-15 (GameContextFlags of mhfo-hd.dll, file offset = save offset + 0x50).
+u16 legacyMonsterLargestSizes[128] @ 0x1F762;   // legacy_monster_largest_size_records
+u16 legacyMonsterSmallestSizes[128] @ 0x1F862;  // legacy_monster_smallest_size_records
+u16 legacyMonsterSlayCounts[128] @ 0x1F962;     // legacy_monster_slay_counts
+u16 legacyMonsterCaptureCounts[128] @ 0x1FA62;  // legacy_monster_capture_counts
+u8 symbolColorId @ 0x1FEC6;                     // symbol_color_id
+u8 bukkaHuntRecordCountdown @ 0x1FEC7;          // bukka_hunt_record_countdown: decremented by bukka_count_up (ring of 5 x 16 ids at 0x1FEC8)
+u8 pioneerQuestDifficulty @ 0x1FF57;            // pioneer_quest_difficulty
+u8 onlineMarkExtraIconIds[3] @ 0x1FFC1;         // online_mark_extra_icon_ids
+u8 greatSlayingEntryBits @ 0x2000B;             // great_slaying_entry_bits
+u32 greatSlayingEntryExpireTime @ 0x2000C;      // great_slaying_entry_expire_time
+u32 greatSlayingRegistrationEventId @ 0x20010;  // great_slaying_registration_event_id
+u8 npcRequestItemRows[512] @ 0x2010C;           // npc_request_item_rows: 16 rows of 0x20 bytes, active flag at row +0x19
+u32 pendingStoryFlagGrantBits @ 0x204BC;        // pending_story_flag_grant_bits: quest_sync_post_gr_unlock_flags copies each bit into a story flag
+u32 postBoostTime @ 0x21372;                    // post_boost_time: 0xFFFFFFFF for a new character, sent by lb_post_boost_time_try_send
+u16 everydayPresentLastDate @ 0x21560;          // everyday_present_last_date: packed Japan-time date of the smithy's daily present
+u8 goocooFarmGroundRemodelRow @ 0x22C84;        // goocoo_farm_ground_remodel_row: row of mhfdat goocooRemodelGrounds
+u8 goocooFarmBedRemodelRow @ 0x22C85;           // goocoo_farm_bed_remodel_row: row of mhfdat goocooRemodelBeds
+u8 goocooFarmPoolRemodelRow @ 0x22C86;          // goocoo_farm_pool_remodel_row: row of mhfdat goocooRemodelPools
+u8 hasUnreadMail @ 0x22D18;                     // has_unread_mail: non-zero at login turns the mail notice icon on
+u16 huntingMedalClaimedMilestoneBits[171] @ 0x22E0C;  // hunting_medal_claimed_milestone_bits: indexed by mhfdat huntingMedalMilestones slot column, one bit per claimed milestone

@@ -49,16 +49,35 @@ struct PoogieStats {
     u8 willpowerLevel;
 };
 
+// Save copy of GameWork's MytraData (0xF0 bytes, Lb_mytra_Save copies it back to save +0x1fc64). Field names
+// after the GameContextFlags fields of mhfo-hd.dll (mytra_*).
 struct MytraData {
     s32 isInitFlag;
-    u8  unk04[66];
-    u16 poogieSkillCuffs[6];
-    u8  unk52[3];
+    u8  eventBits[66];               // mytra_event_bits: Lb_mytra_GetEvent / lb_mytra_get_event_from_save bit array
+    u16 poogieSkillCuffs[6];         // mytra_pig_skill_cuff_item_ids
+    u16 pigEx2Counters;              // mytra_pig_ex2_counters
+    u8  unk54;
     PoogieStats poogieStats[3];
-    u8  unk5E[132];
+    u8  pigProgressAndBoardBits[5];  // mytra_pig_progress_and_board_bits
+    u8  unk63[3];
+    u16 catShopGrades;               // mytra_cat_shop_grades
+    u8  unk68[0x2E];
+    u8  catErrandRankAndKind;        // mytra_cat_errand_rank_and_kind
+    u8  catShopAdjustStates[5];      // mytra_cat_shop_adjust_states
+    u8  catShopTargetSelectors[5];   // mytra_cat_shop_target_selectors: rerolled daily by mytra_cat_shop_targets_daily_reroll
+    u8  unkA1[0x19];
+    u8  catShopStateBits[10];        // mytra_cat_shop_state_bits (highest bit seen 0x4E)
+    u16 managerCostumesPacked;       // mytra_manager_costumes_packed
+    u16 managerClothesPointsPacked;  // mytra_manager_clothes_points_packed
+    u8  unkC8[8];
+    u8  poogieFeedState[3];          // mytra_poogie_feed_state
+    u8  unkD3[0xC];
+    u8  managerNameIndices[3];       // mytra_manager_name_indices
     s8  sisterFavor[3];
     s8  sisterGauge2[3];
-    u8  unkE8[8];
+    u8  unkE8[3];
+    u8  stampPointsPacked;           // mytra_stamp_points_packed
+    u8  unkEC[4];
 };
 
 bitfield HidenFlags {
@@ -312,9 +331,9 @@ u32 playtime @ 0x1F564;
 EquipSlot equipped[6] @ 0x1F608;
 u8 saveVersion @ 0x1F669;
 u8 characterCommentPrefix[3] @ 0x1F6B0;
-char characterComment[0x62] @ 0x1F6B3 [[comment("The profile comment: profile_comment_edit_open edits 0x62 bytes (was 0x1D long, save_image_layout.md, 2026-12-15)")]];
+char characterComment[0x62] @ 0x1F6B3 [[comment("The profile comment: profile_comment_edit_open / menu_soft_keyboard_profile_text_edit edit 0x62 bytes (was 0x1D long, save_image_layout.md, 2026-12-15)")]];
 WeaponClass weaponClass @ 0x1F715;
-EquipSetSlots equipSet @ 0x1F716 [[comment("Equipment box index of each equipped part (equipped_box_indices, read by 96 functions, save_image_layout.md, 2026-12-15)")]];
+EquipSetSlots equipSet @ 0x1F716 [[comment("Equipment box index of each equipped part: equip_box + equipped_box_indices[0] = weapon (equipped_box_indices, read by 96 functions, save_image_layout.md, 2026-12-15)")]];
 u16 legacyMonsterLargestSizes[128] @ 0x1F762 [[comment("Legacy monster records (save_image_layout.md, 2026-12-15)")]];
 u16 legacyMonsterSmallestSizes[128] @ 0x1F862;
 u16 legacyMonsterSlayCounts[128] @ 0x1F962;
@@ -337,7 +356,7 @@ u8 rastaGuildLoyalty @ 0x1FDE0;
 u8 rastaGuildCred @ 0x1FDE1;
 u8 rastaHuntOrderClearedBits[6] @ 0x1FDE2 [[comment("Was rastaHuntBits (client save +0x1FD92 rasta_hunt_order_cleared_bits)")]];
 
-u16 hr @ 0x1FDF6 [[comment("Plain in the file, XORed with g_hunter_rank_xor_key in memory")]];
+u16 hr @ 0x1FDF6 [[comment("Plain in the file; in memory mhfo-hd.dll keeps it XORed (GameContextFlags.hunter_rank_xor ^ g_hunter_rank_xor_key)")]];
 u8 currentSeason @ 0x1FDF8;
 u8 currentDay @ 0x1FDF9;
 u32 grp @ 0x1FDFC;
@@ -364,14 +383,14 @@ u32 greatSlayingRegistrationEventId @ 0x20010;
 u32 hasyuCPoints @ 0x20014;
 
 ArenaPet arenaPets[3] @ 0x20098;
-u16 arenaTotalWins @ 0x200EC [[comment("Was arenaCounts[0] (save_image_layout.md arena_total_wins, 2026-12-15)")]];
+u16 arenaTotalWins @ 0x200EC [[comment("Was arenaCounts[0] (save_image_layout.md arena_total_wins, 2026-12-15); the param_1 == 0 branch also adds to ArenaPetRecord.wins")]];
 u16 arenaTotalLosses @ 0x200EE [[comment("Was arenaCounts[1] (arena_total_losses)")]];
 u32 arenaTotalMinutes @ 0x200F0;
 
 s32 dojoTrainingPoints @ 0x200F4;
 NpcRequestItemRow npcRequestItemRows[16] @ 0x2010C;
 s32 dojoBestScores[28] @ 0x20394;
-u32 dojoBestTimes[28] @ 0x20438 [[comment("Best clear times in g_dojoQuestTimeLimits order: quests 101-109, 201-205, 10001-10009, 10101-10105 (save_image_layout.md, 2026-12-15)")]];
+u32 dojoBestTimes[28] @ 0x20438 [[comment("Best clear times in g_dojoQuestTimeLimits (0x11886d60) order: quests 101-109, 201-205, 10001-10009, 10101-10105 (save_image_layout.md, 2026-12-15)")]];
 u32 pendingStoryFlagGrantBits @ 0x204BC [[comment("Copied bit by bit into the story flags by quest_sync_post_gr_unlock_flags")]];
 
 u32 cp @ 0x212E4;
@@ -437,3 +456,4 @@ ItemStack pouchAmmo[10] @ 0x23F18;
 PresetName presetNames[24] @ 0x23F68;
 PresetItems presetItems[24] @ 0x24148;
 PresetQuantities presetQuantities[24] @ 0x246E8;
+

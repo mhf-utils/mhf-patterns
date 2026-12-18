@@ -6,13 +6,13 @@
 	F and the Magnet Spike; the other classes use them for their Extreme style
 	(and the bowguns and the bow for their own acts).
 	An action runs its steps: kind 0 / 1 return the hunter to the neutral
-	state (entity_action_start_motion / FUN_10A81C20 -> initialize_entity_motion,
+	state (entity_action_start_motion / entity_motion_start -> initialize_entity_motion,
 	mhf-client ToNormal: actType 0, the game picks the idle motion) with
 	blend2x / 2 blend ticks from startFrame (motion unread), 2 calls the
 	weapon with motion as argument, 3 / 4 / 5 play motion from startFrame and
 	wait waitCount loops (3), waitCount loops then waitFrame (4), or hold (5).
 	A cancel opens on input inputId between its window conditions and goes to
-	nextActType. An event calls the class handler with (type, arg) when its
+	nextActType (window A = inputWindow, window B = switchWindow). An event calls the class handler with (type, arg) when its
 	condition holds. A condition: mode 1 true, 2 false, else step / blend /
 	frame / loop count.
 */
@@ -41,11 +41,11 @@ struct ActionCancel {
     u16 minStep;
     u16 inputId;
     u16 groupBit;
-    ActionCondition windowAOpen;
-    ActionCondition windowAClose;
+    ActionCondition inputWindowOpen [[comment("The cancel is requested only while this window is open (was windowAOpen; switch_axe_f.md, bowgun.md)")]];
+    ActionCondition inputWindowClose [[comment("(was windowAClose)")]];
     u16 nextActType;
-    ActionCondition windowBOpen;
-    ActionCondition windowBClose;
+    ActionCondition switchWindowOpen [[comment("The pending cancel goes to nextActType once this window opens (was windowBOpen)")]];
+    ActionCondition switchWindowClose [[comment("(was windowBClose)")]];
 };
 
 struct ActionEvent {

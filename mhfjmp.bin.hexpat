@@ -4,17 +4,17 @@
 #include <std/io.pat>
 #include <misc/s32p.pat>
 
-u32 hd_dll_1cbc3f @ 0x00 [[name("Menu Entries")]];
-u32 hd_dll_1cbc5b @ 0x04 [[name("pAreas")]];
-u32 hd_dll_1cbc66 @ 0x08 [[name("LenArea")]];
-u32 Unk_C @ 0x0C         [[name("PStrings")]];
-u32 Unk_10 @ 0x10        [[name("LenStrings")]];
+u32 pMenuEntries @ 0x00 [[name("Menu Entries"), comment("gReadMhfJmp (0x101CC740) relocates it; always 24 entries (0x18 hard-coded, no count) (mhfjmp_system.md MhfjmpHeader) (was hd_dll_1cbc3f)")]];
+u32 pAreas @ 0x04       [[name("pAreas"), comment("Was hd_dll_1cbc5b")]];
+u32 nAreas @ 0x08       [[name("LenArea"), comment("A count, not relocated (was hd_dll_1cbc66)")]];
+u32 pStrings @ 0x0C     [[name("PStrings"), comment("Relocated -> string pointer table (mhfjmp_system.md) (was Unk_C)")]];
+u32 nStrings @ 0x10     [[name("LenStrings"), comment("Was Unk_10")]];
 
 // the move menu: 24 destinations of 0x38 bytes (ZZ EN), each with up to 4
 // town stage ids
 struct Menu {
     u32 JumpID;
-    u32 unk04        [[comment("always FF FF FF FF")]];
+    u32 StringColor;
     u16 AreaID;
     u16 AreaID2;
     u16 AreaID3;
@@ -38,8 +38,8 @@ struct AREAENTRY {
 
 struct Area {
     u32 pEntryData;
-    u32 lenEntryData;
-    u32 pStageIds;
+    u32 lenEntryData [[comment("A count, not relocated")]];
+    u32 pStageIds    [[comment("Relocated; u16 stage ids ending at 0 (mhfjmp_system.md)")]];
 
     AREAENTRY entry[lenEntryData] @ pEntryData;
     u16       stageIds[]          @ pStageIds;
@@ -50,6 +50,6 @@ struct Strings {
 };
 
 // Utilisation des structures
-Menu hd_dll_1cbc46[0x18]  @ (hd_dll_1cbc3f) [[name("Menu Entries")]];
-Area areas[hd_dll_1cbc66] @ (hd_dll_1cbc5b) [[name("Areas")]];
-Strings strings[Unk_10]   @ (Unk_C)         [[name("Strings")]];
+Menu menuEntries[0x18]    @ (pMenuEntries) [[name("Menu Entries"), comment("Was hd_dll_1cbc46")]];
+Area areas[nAreas]        @ (pAreas)       [[name("Areas")]];
+Strings strings[nStrings] @ (pStrings)       [[name("Strings")]];

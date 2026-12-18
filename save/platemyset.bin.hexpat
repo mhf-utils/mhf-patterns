@@ -4,7 +4,7 @@
 #include <save/plate.hexpat>
 
 struct PlateMySet {
-    BoxSlot rows[3];
+    SigilSlot sigils[3] [[comment("Was rows: the set's 3 sigils (plate_myset_system.md PlateMySetEntry)")]];
 };
 
 PlateMySet platemyset[40] @ 0x00;

@@ -80,10 +80,12 @@ struct ActorEntry {
 };
 
 struct Actor<auto V> {
+    // Was a: rows of the Diva Hall cameras, from = to (v < 8) or from, to,
+    // frames (v >= 8) (diva_story.md "Actor block", diva_hall_camera_blend)
     if (V < 8) {
-        u8 a;
+        u8 camera;
     } else {
-        u8 a[3];
+        u8 camera[3];
     }
     u16 motion;
     if (V >= 3) {
@@ -108,8 +110,8 @@ struct Node<auto V> {
     match (t) {
         (0x00 | 0x01 | 0x02 | 0x03 | 0x07 | 0x08 | 0x09 | 0x0A | 0x0D | 0x0E | 0x0F | 0x12 | 0x13 | 0x14): {}
         (0x04): {
-            ObjectiveType sub;
-            u32 target;
+            ObjectiveType objectiveType [[comment("Was sub")]];
+            u32 targetCount [[comment("Was target: done when the count reaches it (node +0x168, divaStory_objective_done)")]];
             u16 targetId;
             if (V >= 7) {
                 u16 v170;
@@ -119,7 +121,7 @@ struct Node<auto V> {
             }
         }
         (0x05 | 0x06): {
-            RewardType sub;
+            RewardType rewardType [[comment("Was sub")]];
             u32 amount;
             u16 item;
         }

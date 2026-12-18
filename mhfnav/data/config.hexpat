@@ -3,11 +3,6 @@
 #include <mhfnav/utils/index.pat>
 #include <mhfnav/header.hexpat>
 
-struct NaviConfig {
-    float fparams[4];
-    u32 iparams[4];
-};
-
 struct MenuRow {
     float unused00[4];
     u32 boardEnabled;
@@ -126,9 +121,9 @@ struct GWeaponRows {
 /// Rows are present depending on how many the file declares (naviConfigCount)
 struct NaviConfigTable<auto N> {
     if (N >= 1) MenuRow menu;
-    if (N >= 2) HrMinRow hrUnlock;
-    if (N >= 3) GrRangeRow grRange;
-    if (N >= 4) HrMinRow hrUnlock2;
+    if (N >= 2) HrMinRow oldSrAndVariousTabsUnlock [[comment("HR that unlocks tabs 2 (Old SR) and 10 (Various): mhfnav_naviTab_unlock_by_hr_config1 is their entry in the tab unlock table 0x119D0A5C (was hrUnlock)")]];
+    if (N >= 3) GrRangeRow gTabsUnlock [[comment("G Rank range that unlocks tabs 3, 4, 5, 7, 11 and 12 (mhfnav_naviTab_check_hr_range and the _unlock_hr_and_tab3 / _tab0b rules, table 0x119D0A5C) (was grRange)")]];
+    if (N >= 4) HrMinRow hr4TabUnlock [[comment("HR that unlocks tab 8 (HR4): mhfnav_naviTab_unlock_by_hr_config3 (was hrUnlock2)")]];
     if (N >= 5) WindowColorRow windowColor;
     if (N >= 6) AnimationRow stampAnimation;
     if (N >= 7) PopupMotionRow popupMotion;
@@ -138,7 +133,7 @@ struct NaviConfigTable<auto N> {
     if (N >= 14) UnusedRow unusedRow13;
     if (N >= 15) PopupRow tipTicker;
     if (N >= 19) GWeaponRows gWeapons;
-    if (N > 19) NaviConfig extraRows[N - 19];
+    if (N > 19) UnusedRow extraRows[N - 19] [[comment("The code reads rows 0-18 only (was NaviConfig, fparams / iparams)")]];
 };
 
 NaviConfigTable<header.naviConfigCount> naviConfig @ header.pNaviConfig [[name("Navi Config")]];

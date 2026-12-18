@@ -159,7 +159,7 @@ fn zenithSkill (u16 n){
 // Equip type bits (melee +0x1A, ranged +0x06), each tested on its own:
 // 1 Weapon_sp_eqtype_ck, 2 WeaponHcGousyuChk_*, 4 get_equiptype_or_ammo_type
 // (evolution), 8 weapon_equip_block_has_flag8, 0x10 chk_ex_g_weapon, 0x20
-// FUN_104FE940, 0x40 Weapon_g_class_check; 0x80 has no tester.
+// equip_flag_unk_bit4_test, 0x40 Weapon_g_class_check; 0x80 has no tester.
 bitfield MeleeEquipType {
     sp : 1;
     hcGousyu : 1;
@@ -190,7 +190,7 @@ bitfield WeaponCategoryBits {
     unused : 19;
 };
 
-struct MeleeItem {
+struct MeleeWeaponStats {
 	u16 modelId [[color("0088FF")]];
 	u8 rarity [[format("plusone"), color("22FF22")]];
 	u8 classId [[format("className"), color("0088FF")]];
@@ -216,7 +216,7 @@ struct MeleeItem {
 	u8 periodEquipFlag [[comment("equipbox_apply_post_festi_id_shift: 1 = box id + 1, 2 = box id - 1 (Wii U chg_period_equip_arg); all 0")]];
 	u8 unk1E[2] [[comment("No reader, always 0")]];
 	WeaponCategoryBits weaponCategory;
-	u16 visualEffects [[comment("weapon_effect_init: row of weaponEffectSets (header 0x280)")]];
+	u16 visualEffects [[comment("weapon_effect_init: row of gearSpriteSets (header 0x280)")]];
 	u16 Tower_G50_Param_ID [[name("Tower/G50 Param ID"), comment("get_gcls_weapon_tbl list index")]];
 	u16 gRank [[name("G Rank"), color("FF0000"), comment("Read as a u16 (get_ex_g_weapon_rank)")]];
 	u8 decoSpecialSlot [[comment("Deco_item_check: special decorations need 1, the others 0")]];
@@ -253,7 +253,7 @@ fn recoil (u8 n) {
 	return ret;
 };
 	
-struct RangedItem {
+struct RangedWeaponStats {
 	u16 modelId;
 	u8 rarity [[format("plusone")]];
 	u8 levelModGroup [[comment("Bowgun level modifier group: header 0xB0 row = levelModGroup x 5 + (equipment level & 0xF) (gunner_load_bowgun_level_modifier_row, get_ranged_effective_raw_damage): a raw bonus and shot speed / gravity multipliers. 0 on bows")]];
@@ -265,7 +265,7 @@ struct RangedItem {
 	u8 postFestiShift [[comment("equipbox_apply_post_festi_id_shift: 1 = box id + 1, 2 = box id - 1; always 0")]];
 	padding[1];
 	u32 Weapon_type [[name("Weapon Category"), format("weaponType"), comment("Category bits (zenith 0x1000, prayer 0x800, exotic 0x200, tower 0x80, ...), the bits of melee +0x20")]];
-	u16 visualEffects [[comment("weapon_effect_init: row of weaponEffectSets (header 0x280)")]];
+	u16 visualEffects [[comment("weapon_effect_init: row of gearSpriteSets (header 0x280)")]];
 	padding[2];
 	u32 zennyCost [[comment("Create / sell price is zennyCost / 2")]];
 	u16 rawDamage;
@@ -302,29 +302,29 @@ struct WeaponDescription {
 	s32p description_1;
 	s32p description_2;
 	s32p description_3;
-	s32p description_4 [[comment("4th line: FUN_10B70FF0 prints the row's pointers until a null one, so a null here ends a 3-line text (non-null only in EN melee row 58, whose text runs on into row 59)")]];
+	s32p description_4 [[comment("4th line: ui_description_lines_print prints the row's pointers until a null one, so a null here ends a 3-line text (non-null only in EN melee row 58, whose text runs on into row 59)")]];
 };
 
-struct TableWeapons {
-	MeleeItem  meleeEntries  [ while (std::mem::read_signed($, 2) != -1) ] @ header.ptrs.meleeWeapons [[name("Melee")]];
-	RangedItem rangedEntries [ while (std::mem::read_signed($, 2) != -1) ] @ header.ptrs.rangedWeapons [[name("Ranged")]];
+struct WeaponRowScan {
+	MeleeWeaponStats  meleeRows  [ while (std::mem::read_signed($, 2) != -1) ] @ header.ptrs.meleeWeapons [[name("Melee"), comment("Counts the melee / ranged rows up to their -1 end (was tableWeapons, type TableWeapons; fields meleeEntries / rangedEntries; MeleeItem / RangedItem are the weapon stat rows of headers meleeWeapons / rangedWeapons)")]];
+	RangedWeaponStats rangedRows [ while (std::mem::read_signed($, 2) != -1) ] @ header.ptrs.rangedWeapons [[name("Ranged")]];
 };
 
-TableWeapons tableWeapons;
+WeaponRowScan weaponRowScan;
 
-u32 MeleeLength    = sizeof(MeleeItem);
-u32 RangedLength   = sizeof(RangedItem);
-u32 MeleeQuantity  = (sizeof(tableWeapons.meleeEntries)/MeleeLength);
-u32 RangedQuantity = (sizeof(tableWeapons.rangedEntries)/RangedLength);
+u32 MeleeLength    = sizeof(MeleeWeaponStats);
+u32 RangedLength   = sizeof(RangedWeaponStats);
+u32 MeleeQuantity  = (sizeof(weaponRowScan.meleeRows)/MeleeLength);
+u32 RangedQuantity = (sizeof(weaponRowScan.rangedRows)/RangedLength);
 
 struct WeaponMelee {
-	MeleeItem         data         [MeleeQuantity] @ header.ptrs.meleeWeapons       [[name("Data")]];
+	MeleeWeaponStats  stats        [MeleeQuantity] @ header.ptrs.meleeWeapons       [[name("Stats"), comment("(was data / Data)")]];
   WeaponName        names        [MeleeQuantity] @ header.ptrs.meleeWeaponNames   [[name("Names")]];
   WeaponDescription descriptions [MeleeQuantity] @ header.ptrs.meleeWeaponDesc    [[name("Descriptions")]];
 };
 
 struct WeaponRanged {
-	RangedItem        data         [RangedQuantity] @ header.ptrs.rangedWeapons     [[name("Data")]];
+	RangedWeaponStats stats        [RangedQuantity] @ header.ptrs.rangedWeapons     [[name("Stats"), comment("(was data / Data)")]];
   WeaponName        names        [RangedQuantity] @ header.ptrs.rangedWeaponNames [[name("Names")]];
   WeaponDescription descriptions [RangedQuantity] @ header.ptrs.rangedWeaponDesc  [[name("Descriptions")]];
 };

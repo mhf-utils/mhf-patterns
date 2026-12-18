@@ -22,7 +22,7 @@ struct MeowkaPotOutput {
 };
 
 struct MeowkaPotRecipe {
-    u8  unlockKind              [[comment("0 always, 1 HR, 2 highest SR (sr_get_highest_rank), 3 GR (get_g_class_rank), 4 highest GSR (FUN_10B395D0); other values: never")]];
+    u8  unlockKind              [[comment("0 always, 1 HR, 2 highest SR (sr_get_highest_rank), 3 GR (get_g_class_rank), 4 highest GSR (gsr_get_highest_rank); other values: never")]];
     padding[1];
     u16 unlockRank              [[comment("Unlocked when that rank >= this (unsigned); ZZ: GR 600 on rows 51-75")]];
     MeowkaPotOutput *outputs[7] : u32 [[comment("One per color, white to rainbow")]];

@@ -39,8 +39,8 @@ NpcMotionSounds npcMotionSounds[importantNums.numNpcMotionSounds] @ header.ptrs.
 // =======================
 // Entity motion sounds (header 0x50C, entity_motion_sounds_play): rows keyed by
 // the entity kind (entity +0x03: 0x2B for town NPC 0xED, 0x2F for the NPCs of
-// player_action_update_tick and FUN_10662230, the entity's own kind for
-// FUN_10AC6030); every row of the kind runs. A row points to 200 motions
+// player_action_update_tick and lb_pl_ef_move_motion_sound, the entity's own kind for
+// npc_quest_ending_actor_tick); every row of the kind runs. A row points to 200 motions
 // (motion id 1000-1199), each a cue list. A cue fires at its frame (when
 // chance is 0, above 100 or rolled) at the given bone; cues of one group
 // (non-zero) play one of them, picked by entity +0x448. The sound is played

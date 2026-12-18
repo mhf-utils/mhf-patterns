@@ -4,7 +4,7 @@
 
 struct NandoChoice {
     s8 weight;
-    s8 add;
+    s8 levelAdd [[comment("Added to the quest's base difficulty level when this choice is rolled (enemy_nando_set) (was add)")]];
 };
 
 struct NandoList {

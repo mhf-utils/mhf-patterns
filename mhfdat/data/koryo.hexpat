@@ -72,7 +72,7 @@ KoryoPortaExchangeItems koryoPortaExchangeItems @ header.ptrs.koryoPortaExchange
 // Koryo lottery costs (header 0xB44, importantNums.numKoryoLotteryCosts rows,
 // one per lottery 0-5): hunting_medal_menu_open copies each row's cost to the
 // menu (0x1E76AB28 + lottery x 4; 1000 when the cost is <= 0, a zero DLL row
-// for a row past the count); FUN_105CCCF0 refuses a draw when the Koryo points
+// for a row past the count); koryo_lottery_category_menu_step (0x105CCCF0) refuses a draw when the Koryo points
 // are below it; koryo_lottery_draw_step prints row 1 / 2 for lotteries 1 / 2
 // and row 0 for any other in its confirmation (pDialogTexts[0x24B]). 10000
 // on the 3 files.

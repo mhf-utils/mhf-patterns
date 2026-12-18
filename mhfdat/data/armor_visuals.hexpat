@@ -12,7 +12,7 @@
 // the worn piece) is >= the limit, the model shown is 0 (Pl_model_id_set);
 // a preset with -1 for a slot takes random % limit + 1 (player_preset_model_roll).
 // Armor colors (header 0x140): 0xAARRGGBB, index = player +0xCA2 (0xFF: none,
-// 0xB: FUN_10B86850 instead), turned into RGB floats by
+// 0xB: armor_color_cycle_get (0x10B86850) instead), turned into RGB floats by
 // armor_unk0A_bit0_set_rgb_from_color_table.
 // =======================
 
@@ -23,7 +23,7 @@ struct ArmorModelIdLimits {
     u16 body;
     u16 arm;
     u16 waist;
-    u16 unk0C [[comment("Slot 6: not used by the model code (Wii U Pl_model_id_set stops at slot 5). FUN_105E05E0 (player state record +9 = save byte +3, from room_packet_build_player_state) and FUN_11521B60 (record +0xB) zero a u8 >= this; 2401 in the files, so never")]];
+    u16 unk0C [[comment("Slot 6: not used by the model code (Wii U Pl_model_id_set stops at slot 5). room_player_state_record_sanitize (0x105E05E0) (player state record +9 = save byte +3, from room_packet_build_player_state) and mercenary_record_sanitize (0x11521B60) (record +0xB) zero a u8 >= this; 2401 in the files, so never")]];
 };
 
 ArmorModelIdLimits armorModelIdLimits[4] @ header.ptrs.armorModelIdLimits [[name("Armor Model Id Limits")]];
@@ -42,6 +42,9 @@ ArmorColor armorColors[112] @ header.ptrs.armorColors [[name("Armor Colors")]];
 // is the resolved model id and returns the model of the player's inner
 // (+0xC4F), gender (+0x11) and skin tone (+0x710, from the face row of header
 // 0x320). One block per inner (important numbers + 0xDA).
+// The skin tone (0-3) is the byte at +2 + gender x 2 of the face row
+// (Pl_model_id_set, edit_data_set_weapon_chg (0x108353B0),
+// charmake_load_inner_body_models; legend_rasta_partner.md).
 
 struct InnerBodyModelsGender {
     u16 bySkinTone[4];
@@ -66,16 +69,16 @@ InnerBodyModels innerBodyModels[importantNums.numInners] @ header.ptrs.innerBody
 // a head piece with no model for its genders). Ends at a kind or id of 0;
 // 522 rows, all waist pieces, on the EN, JP and rain files.
 struct NoPreviewEquipment {
-    u16 kind [[format("getEquipType")]];
-    u16 id;
+    u16 equipType [[format("getEquipType"), comment("(was kind)")]];
+    u16 equipId [[comment("(was id)")]];
 } [[format("noPreviewEquipmentName")]];
 
 fn noPreviewEquipmentName(ref auto e) {
-    return std::format("{} | {}", getEquipType(e.kind), getEquipKindName(e.kind, e.id));
+    return std::format("{} | {}", getEquipType(e.equipType), getEquipKindName(e.equipType, e.equipId));
 };
 
 struct NoPreviewEquipmentList {
-    NoPreviewEquipment items[while(std::mem::read_unsigned($, 2) != 0 && std::mem::read_unsigned($ + 2, 2) != 0)];
+    NoPreviewEquipment pieces[while(std::mem::read_unsigned($, 2) != 0 && std::mem::read_unsigned($ + 2, 2) != 0)] [[comment("(was items)")]];
     u32 end;
 };
 

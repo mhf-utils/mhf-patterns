@@ -31,7 +31,7 @@ enum ControlIconPrimitiveKind : u16 {
 };
 
 struct ControlIconPrimitive {
-    u8 texture [[comment("0-4: texture id of DLL table 0x1199FC18 (FUN_108F50C0)")]];
+    u8 texture [[comment("0-4: texture id of DLL table 0x1199FC18 (control_icon_texture_set (0x108F50C0))")]];
     u8 unk01 [[comment("No reader; 0 on all 186 rows")]];
     u16 u [[comment("Texture x (MOVZX), copied to the sprite; u + width = right edge")]];
     u16 v [[comment("Texture y (MOVZX), copied to the sprite; v + height = bottom edge")]];
@@ -95,5 +95,5 @@ ControlIcon padButtonBitIcons[importantNums.numPadButtonBitIcons] @ header.ptrs.
 ControlIcon padControlIcons[importantNums.numPadControlIcons] @ header.ptrs.padControlIcons [[name("Pad Control Icons")]];
 ControlIcon padControlIconsType1[importantNums.numPadControlIconsType1] @ header.ptrs.padControlIconsType1 [[name("Pad Control Icons (Type 1)")]];
 ControlIcon padControlIconsType3[importantNums.numPadControlIconsType3] @ header.ptrs.padControlIconsType3 [[name("Pad Control Icons (Type 3)")]];
-UnreadControlIcon header310Rows[importantNums.num310Rows] @ header.ptrs.hd_dll_af5c0c [[name("Header 0x310 Rows")]];
+UnreadControlIcon unreadControlIconRows[importantNums.num310Rows] @ header.ptrs.unreadControlIconRows [[name("Unread Control Icon Rows (Header 0x310)"), comment("(was header310Rows)")]];
 ControlIcon padControlIconsType5[importantNums.numPadControlIconsType5] @ header.ptrs.padControlIconsType5 [[name("Pad Control Icons (Type 5)")]];

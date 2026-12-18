@@ -1,3 +1,4 @@
+// was core.pat
 #pragma once
 
 #include <std/mem.pat>
@@ -14,11 +15,12 @@ fn count(u32 i) { return rd16(header.ptrs.pSectionCounts + i * 2); };
 /// Whether p looks like a pointer into the data area (after the header)
 fn valid(u32 p) { return p >= HEADER_SIZE && p < std::mem::size(); };
 
+// Generic arrays: the entries show directly under the variable that uses them
 struct Rows<T, auto N> {
-    T r[N];
+    T r[N] [[inline]];
 };
 
-struct U8s<auto N> { u8 v[N]; };
-struct U16s<auto N> { u16 v[N]; };
-struct U32s<auto N> { u32 v[N]; };
-struct Words<auto N> { u32 w[N]; };
+struct U8s<auto N> { u8 v[N] [[inline]]; };
+struct U16s<auto N> { u16 v[N] [[inline]]; };
+struct U32s<auto N> { u32 v[N] [[inline]]; };
+struct Words<auto N> { u32 w[N] [[inline]]; };

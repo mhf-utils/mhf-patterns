@@ -7,14 +7,20 @@ struct SkillPoint {
     s8 points;
 };
 
+/// Weapon type codes (player numbering); Partnyaa weapon rows use these two only (mhfgao.md)
+enum PartnyaaWeaponType : u8 {
+    GreatSword = 0,
+    Hammer = 2
+};
+
 struct ArmorData {
-    u16 modelIdMale;
+    u16 modelIdMale [[comment("-1 in the first s16 ends the table (rd_mhfgao). modelId indexes pArmorModelPartMasks, not the row")]];
     u16 modelIdFemale;
     u8 equipableBy;
     u8 rarity;
     u8 maxLevel;
     u8 unk07;
-    u16 unk08;
+    u16 motionSoundVariant [[comment("Body rows: sound variant (< 9) of motion sound events of kind 2 (partnyaa_motion_sound_events, mhfgao.md); head rows: no reader (was unk08)")]];
     u16 unk0A;
     u32 zennyCost;
     u16 unk10;
@@ -25,7 +31,7 @@ struct ArmorData {
     s8 dragonRes;
     s8 iceRes;
     u8 upgradeCoef;
-    u8 unk1A;
+    u8 upgradeCostRow [[comment("Row of mhfdat armorUpgradeCostPercent (x7 + upgrade level, clamped 15): partnyaa_armor_sell_price (0x10BAB4C0) = (zennyCost + zennyCost * pct / 100) / 2 (mhfgao.md)")]];
     u8 baseSlots;
     u8 maxSlots;
     u8 postFesti;
@@ -47,9 +53,9 @@ struct ArmorData {
 };
 
 struct MeleeWeaponData {
-    u16 modelId;
+    u16 modelId [[comment("-1 ends the table (rd_mhfgao). modelId indexes pWeaponSoundIds and gPartnyaaWeaponTypeByModel, not the row")]];
     u8 rarity;
-    u8 weaponType;
+    PartnyaaWeaponType weaponType [[comment("Packed by modelId into gPartnyaaWeaponTypeByModel (partnyaa_build_weapon_type_table)")]];
     u32 zennyCost;
     u8 sharpnessId;
     u8 sharpnessMax;
@@ -81,36 +87,74 @@ struct MeleeWeaponData {
 };
 
 struct ArmorRows {
-    ArmorData r[while(rd16($) != 0xFFFF)];
+    ArmorData pieces[while(rd16($) != 0xFFFF)] [[comment("(was r)")]];
     u16 end;
 };
 
 struct WeaponRows {
-    MeleeWeaponData r[while(rd16($) != 0xFFFF)];
+    MeleeWeaponData weapons[while(rd16($) != 0xFFFF)] [[comment("(was r)")]];
     u16 end;
 };
 
 struct PartnyaaDescription {
-    Str lines[4];
+    Str lines[4] [[comment("Null pointers allowed, but line 0 must not be null: in pArmorDescriptions a null line 0 ends the table (rd_mhfgao rd:84-101)")]];
 };
 
-struct Descriptions {
-    PartnyaaDescription r[while(rd32($) != 0)];
+struct WeaponDescriptions<auto N> {
+    PartnyaaDescription descriptions[N] [[comment("One per pWeaponRows row, relocated in step with the rows (rd_mhfgao rd:117-133) (was r)")]];
     u32 end;
 };
 
-U16s<8> pAppearancePartCounts @ header.pAppearancePartCounts;
+struct Descriptions {
+    PartnyaaDescription descriptions[while(rd32($) != 0)] [[comment("(was r)")]];
+    u32 end;
+};
+
+/// One count per appearance part (was U16s<8>.v)
+struct AppearancePartCounts {
+    u16 unk00[2];
+    u16 head [[comment("partnyaa_build_appearance_parts resets a head index >= it to 0 (was v[2]); equal to the head row count is inferred")]];
+    u16 body [[comment("Same for the body index (was v[3]); equal to the body row count is inferred")]];
+    u16 unk08[4] [[comment("6, 37 above, then 3, 3, 257, 0: no proven role")]];
+};
+
+/// Header 0x030, indexed by equip type (was U32s<6>.v)
+struct ArmorRowsByEquipType {
+    u32 unk00[2];
+    u32 head [[comment("Equip type 2: = pHeadRows (was v[2])")]];
+    u32 body [[comment("Equip type 3: = pBodyRows (was v[3])")]];
+    u32 unk10[2];
+};
+
+/// Header 0x034, indexed by equip type (was U32s<8>.v)
+struct NamesByEquipType {
+    u32 unk00[2];
+    u32 head [[comment("Equip type 2: = pHeadNames (was v[2])")]];
+    u32 body [[comment("Equip type 3: = pBodyNames (was v[3])")]];
+    u32 unk10[2];
+    u32 weapon [[comment("Equip type 6: = pWeaponNames (was v[6])")]];
+    u32 unk1C;
+};
+
+/// Header 0x038: 5 name-table pointers, no reader (was U32s<5>.v)
+struct Unk038NameTables {
+    u32 headNames [[comment("= pHeadNames on the file (data check, no reader) (was v[0])")]];
+    u32 bodyNames [[comment("= pBodyNames on the file (data check, no reader) (was v[1])")]];
+    u32 unk08[3] [[comment("0 on the file")]];
+};
+
+AppearancePartCounts pAppearancePartCounts @ header.pAppearancePartCounts;
 ArmorRows pHeadRows @ header.pHeadRows;
 ArmorRows pBodyRows @ header.pBodyRows;
-Strs<rows(header.pHeadRows,0x48)> pHeadNames @ header.pHeadNames;
-Strs<rows(header.pBodyRows,0x48)> pBodyNames @ header.pBodyNames;
-Descriptions pArmorDescriptions @ header.pArmorDescriptions;
+Str pHeadNames[rows(header.pHeadRows,0x48)] @ header.pHeadNames [[comment("Exactly one pointer per head row, no terminator")]];
+Str pBodyNames[rows(header.pBodyRows,0x48)] @ header.pBodyNames [[comment("Exactly one pointer per body row, no terminator")]];
+Descriptions pArmorDescriptions @ header.pArmorDescriptions [[comment("All head descriptions, then all body descriptions, then a record whose first pointer is 0 (rd_mhfgao rd:84-101)")]];
 WeaponRows pWeaponRows @ header.pWeaponRows;
-Strs<rows(header.pWeaponRows,0x34)> pWeaponNames @ header.pWeaponNames;
-Descriptions pWeaponDescriptions @ header.pWeaponDescriptions;
-U32s<6> pArmorRowsByEquipType @ header.pArmorRowsByEquipType;
-U32s<8> pNamesByEquipType @ header.pNamesByEquipType;
-U32s<5> unk038 @ header.unk038;
-U32s<header.armorModelCount> pArmorModelPartMasks @ header.pArmorModelPartMasks;
-U16s<header.weaponModelCount> pWeaponSoundIds @ header.pWeaponSoundIds;
-U8s<header.groundSoundCount> pGroundSoundTypes @ header.pGroundSoundTypes;
+Str pWeaponNames[rows(header.pWeaponRows,0x34)] @ header.pWeaponNames [[comment("Exactly one pointer per weapon row, no terminator")]];
+WeaponDescriptions<rows(header.pWeaponRows,0x34)> pWeaponDescriptions @ header.pWeaponDescriptions;
+ArmorRowsByEquipType pArmorRowsByEquipType @ header.pArmorRowsByEquipType;
+NamesByEquipType pNamesByEquipType @ header.pNamesByEquipType;
+Unk038NameTables unk038 @ header.unk038;
+u32 pArmorModelPartMasks[header.armorModelCount] @ header.pArmorModelPartMasks [[comment("Indexed by ArmorData.modelIdMale, not by row. Bit n = mesh part n covered (no fur colour); partnyaa_set_part_color uses head & 0xA131 | body & 0x5ECE")]];
+u16 pWeaponSoundIds[header.weaponModelCount] @ header.pWeaponSoundIds [[comment("Indexed by MeleeWeaponData.modelId, not by row: number in sound/o_we%04d.snd (weapon_sound_load_step 0x10b482c0)")]];
+u8 pGroundSoundTypes[header.groundSoundCount] @ header.pGroundSoundTypes [[comment("[mapId * 12 + work+0x2009]: sound variant (0 / 5-8) of motion sound events of kind 1 (partnyaa_motion_sound_events)")]];

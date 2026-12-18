@@ -127,9 +127,9 @@ u16 hd_dll_af477c @ (header.ptrs.important_nums + 0x402);
 	varPaddT<u16, 0x2> hd_dll_af4e03[while(std::mem::read_signed($,2))] 
 		@ header.ptrs.combineTripleBuckets;
 	varPaddT<u16, 0x2> hd_dll_af4e29[while(std::mem::read_signed($,2)!=-1)] 
-		@ header.ptrs.hd_dll_af4e0f;
+		@ header.ptrs.unk118Pairs;
 	varPaddT<u16, 0x4> hd_dll_af4e49[while(std::mem::read_signed($,2)!=-1)] 
-		@ header.ptrs.hd_dll_af4e3a;
+		@ header.ptrs.unk11CTriples;
 
 	// Each of these u8s are written to incrementally, 0 to [0xaf4fa4]
 	varPaddT<u8, 0xD> hd_dll_af4fa8[importantNums.numMonsterDesc] @ header.ptrs.monsterCrowns;

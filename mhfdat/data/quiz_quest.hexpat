@@ -12,15 +12,15 @@
 // point (quest_add_carve_reward_entry). quiz_quest_spawns_a_place places all the 0x0AF4
 // rows at once (no stage test) and sets entity +0x41C |= 0x10 on their
 // monsters; FUN_10AABA30 places the 0x0AF8 rows of the stage it sets up.
-// FUN_10AAB4A0 / FUN_10AAAB10 look up both lists' monster ids. 0x0AFC: 5 question sets (the set is quest work +0xD10 /
+// quest_area_em_slots_build / quest_area_change_monsters_release look up both lists' monster ids. 0x0AFC: 5 question sets (the set is quest work +0xD10 /
 // +0xD11, the question +0xD12 / +0xD13), each question with 4 answers;
 // answer flag 2 is the right one (quiz_quest_answer_check: action 0xD,
 // otherwise 0xC and pQuizQuestTexts[4]).
 // =======================
 
-struct QuizQuestHeader {
-    u16 spawnsACount;
-    u16 spawnsBCount;
+struct QuizQuestCounts {
+    u16 spawnsOnceCount [[comment("Rows of 0x0AF4 (was spawnsACount)")]];
+    u16 spawnsPerStageCount [[comment("Rows of 0x0AF8 (was spawnsBCount)")]];
     u16 questionCounts[5];
     u16 unk0E [[comment("No reader; 1 on the 3 files")]];
     u16 end [[comment("0: rd_mhfdat scans the header's u16 list up to this 0")]];
@@ -54,12 +54,12 @@ struct QuizQuestion {
     QuizAnswer answers[4];
 };
 
-QuizQuestHeader quizQuestHeader @ header.ptrs.quizQuestHeader [[name("Quiz Quest Header")]];
-QuizQuestSpawn quizQuestSpawnsA[quizQuestHeader.spawnsACount] @ header.ptrs.quizQuestSpawnsA [[name("Quiz Quest Spawns A")]];
-QuizQuestSpawn quizQuestSpawnsB[quizQuestHeader.spawnsBCount] @ header.ptrs.quizQuestSpawnsB [[name("Quiz Quest Spawns B")]];
+QuizQuestCounts quizQuestCounts @ header.ptrs.quizQuestCounts [[name("Quiz Quest Counts"), comment("Counts of the 0x0AF4 / 0x0AF8 rows and of the 5 question sets, not a header (was quizQuestHeader)")]];
+QuizQuestSpawn quizQuestSpawnsOnce[quizQuestCounts.spawnsOnceCount] @ header.ptrs.quizQuestSpawnsOnce [[name("Quiz Quest Spawns (placed once)"), comment("quiz_quest_spawns_a_place places every row at once, no stage test, guarded by QuestWork +0xD0C |= 0x100 (was quizQuestSpawnsA)")]];
+QuizQuestSpawn quizQuestSpawnsPerStage[quizQuestCounts.spawnsPerStageCount] @ header.ptrs.quizQuestSpawnsPerStage [[name("Quiz Quest Spawns (per stage)"), comment("quest_area_monsters_spawn_for_stage places the rows of the stage it sets up (was quizQuestSpawnsB)")]];
 
 struct QuizQuestionSet {
-    u32 n = quizQuestHeader.questionCounts[std::core::array_index()];
+    u32 n = quizQuestCounts.questionCounts[std::core::array_index()];
     QuizQuestion *questions[n] : u32;
 };
 

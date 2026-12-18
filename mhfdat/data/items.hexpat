@@ -177,7 +177,7 @@ struct Item {
 	s16 sortGroup [[comment("Item box sort key = sortGroup x 0x8000 + sortOrder (item_sort_key_compare)")]];
 	s16 sortOrder;
 	ItemEquipType equipType;
-	bool isGRank [[comment("Priced in Gz, kept out of the Delivery Box, compared to the G rank instead of the HR (was isGz)")]];
+	bool isGRank [[comment("Priced in Gz, kept out of the Delivery Box, compared to the G rank instead of the HR (was isGz; readers item_data_is_gz_get / item_data_is_not_gz_check, wave6_global_2026-12-06.md)")]];
 	u8 unk1F [[comment("no reader; 2 on 9 Fatalis materials")]];
 	u16 deliveryBoxMinRank [[comment("delivery_box_item_is_rank_locked, with flags.noDeliveryBox; 0 = always refused")]];
 	u16 unk22 [[comment("no reader, always 0")]];
@@ -198,9 +198,9 @@ struct ItemSource {
 num ItemQuantity @ (header.ptrs.important_nums + 0x8) [[name("Number of total Items")]];
 
 struct Items {
-  Item            data         [ItemQuantity] @ header.ptrs.itemData  [[name("Data")]];
+  Item            stats        [ItemQuantity] @ header.ptrs.itemData  [[name("Stats"), comment("(was data)")]];
   ItemName        names        [ItemQuantity] @ header.ptrs.itemNames [[name("Names")]];
-  ItemDescription messages     [0x18]         @ header.ptrs.itemDesc [[name("Messages"), comment("Help text group 1 is this table (gMhfLoadStayData copies the slot to mhfpac pHelpTextGroups[1]): ids below 0x18 are these messages, item id + 0x18 is the item's description (FUN_103C4BD0, FUN_109743E0)")]];
+  ItemDescription messages     [0x18]         @ header.ptrs.itemDesc [[name("Messages"), comment("Help text group 1 is this table (gMhfLoadStayData copies the slot to mhfpac pHelpTextGroups[1]): ids below 0x18 are these messages, item id + 0x18 is the item's description (equip_box_page_view_draw 0x103C4BD0, item_deco_help_text_draw 0x109743E0)")]];
   ItemDescription descriptions [ItemQuantity] @ (header.ptrs.itemDesc + 0x60) [[name("Descriptions")]];
   ItemSource      source       [ItemQuantity] @ header.ptrs.itemSourceStrings [[name("Source")]];
 };

@@ -7,7 +7,7 @@ bitfield equipableBy {
   isFemaleEquip: 1;
   isBladeEquip:  1;
   isGunnerEquip: 1;
-  unkBit4:       1 [[comment("FUN_104fe940 (forge lists; weapon counterpart equipType 0x20); never set")]];
+  unkBit4:       1 [[comment("equip_flag_unk_bit4_test (0x104FE940) (forge lists; weapon counterpart equipType 0x20); never set")]];
   isSPEquip:     1 [[comment("hunterNavi_ck_01_09_sp_armor_worn")]];
   isGouEquip:    1 [[comment("hunterNavi_ck_01_12_gou_equipment, count_armor_equipable_gou")]];
   unkBit7:       1 [[comment("partner_category_stat_get: category value +0x04")]];
@@ -30,7 +30,7 @@ bitfield armorTypes {
     hidenGroup6 : 1;
     gHasyu : 1;
     retsusyu : 1;
-    gx_supremacy : 1;
+    gx_supremacy : 1 [[comment("Origin armor (始種防具): exactly the 200 pieces tagged ≪始種防具≫; indexes originArmor* (header 0x968-0x974) by count (armor_data.md, mhfdat_slots.md)")]];
     towerStoneCapable : 1 [[comment("is_tower_armor_stone_capable; slot count at +0x39")]];
     exotic : 1;
     zenith : 1;
@@ -38,15 +38,16 @@ bitfield armorTypes {
 };
 
 bitfield appFlags {
-    appSelectable : 1 [[comment("FUN_1052cef0 (Lb_equip_app_shop_move): clear = cannot be picked as an appearance")]];
-    appPriceInGz : 1 [[comment("Check_equip_app_buy / FUN_10535600: pay appPrice in GZ instead of zenny")]];
+    appSelectable : 1 [[comment("armor_transmog_pick_box_slot_update (0x1052CEF0) (Lb_equip_app_shop_move): clear = cannot be picked as an appearance")]];
+    appPriceInGz : 1 [[comment("Check_equip_app_buy / armor_transmog_pay_unlock (0x10535600): pay appPrice in GZ instead of zenny")]];
     padding : 6;
 };
 
-struct EquipmentItem {
+// One armor piece (was EquipmentItem: the tables hold armor only)
+struct ArmorPiece {
   u16 modelIdMale [[comment("0 = no model, the loader keeps the default (Pl_model_id_set: movzx + TEST AX,AX)")]];
   u16 modelIdFemale;
-  equipableBy bitfld;
+  equipableBy equipableFlags [[comment("(was bitfld)")]];
   u8 rarity [[comment("Get_equip_rare: & 0xF")]];
   u8 maxLevel;
   u8 slotUpgradeRow [[comment("Row of the armor slot upgrades (header 0xBC), max 15")]];
@@ -82,7 +83,7 @@ struct EquipmentItem {
   u16 EquipID3 [[
     name("Upgrade to Equipment ID 3")
   ]];
-  u16 Effect_ID [[comment("Row of the weapon effect sets (header 0x280)")]];
+  u16 Effect_ID [[comment("Row of gearSpriteSets (header 0x280), whose piece must be this armor's")]];
   u16 UpgradeID [[comment("Row of the armor upgrade materials")]];
 
   u8 skillId1; s8 skillPts1;
@@ -113,7 +114,7 @@ struct EquipmentDescription {
   s32p description_1;
   s32p description_2;
   s32p description_3;
-  s32p description_4 [[comment("4th line: FUN_10B70FF0 prints the row's pointers until a null one; null in every armor row of the 3 files")]];
+  s32p description_4 [[comment("4th line: ui_description_lines_print (0x10B70FF0) prints the row's pointers until a null one; null in every armor row of the 3 files")]];
 };
 
 // The counts come from the equipment counts (header 0x0E8); rd_mhfdat walks each
@@ -127,36 +128,37 @@ u32 __descWaists = __descArms   + 0x10 * equipmentCounts.numArmA;
 u32 __descLegs   = __descWaists + 0x10 * equipmentCounts.numWaistA;
 
 struct EquipmentHeads {
-  EquipmentItem        data         [equipmentCounts.numHeadA]  @ header.ptrs.headArmor      [[name("Data")]];
+  ArmorPiece           stats        [equipmentCounts.numHeadA]  @ header.ptrs.headArmor      [[name("Stats"), comment("(was data)")]];
   EquipmentName        names        [equipmentCounts.numHeadA]  @ header.ptrs.headArmorNames [[name("Names")]];
   EquipmentDescription descriptions [equipmentCounts.numHeadA]  @ __descHeads                [[name("Descriptions")]];
 };
 
 struct EquipmentBodies {
-  EquipmentItem        data         [equipmentCounts.numBodyA]  @ header.ptrs.bodyArmor      [[name("Data")]];
+  ArmorPiece           stats        [equipmentCounts.numBodyA]  @ header.ptrs.bodyArmor      [[name("Stats"), comment("(was data)")]];
   EquipmentName        names        [equipmentCounts.numBodyA]  @ header.ptrs.bodyArmorNames [[name("Names")]];
   EquipmentDescription descriptions [equipmentCounts.numBodyA]  @ __descBodies               [[name("Descriptions")]];
 };
 
 struct EquipmentArms {
-  EquipmentItem        data         [equipmentCounts.numArmA]   @ header.ptrs.armArmor       [[name("Data")]];
+  ArmorPiece           stats        [equipmentCounts.numArmA]   @ header.ptrs.armArmor       [[name("Stats"), comment("(was data)")]];
   EquipmentName        names        [equipmentCounts.numArmA]   @ header.ptrs.armArmorNames  [[name("Names")]];
   EquipmentDescription descriptions [equipmentCounts.numArmA]   @ __descArms                 [[name("Descriptions")]];
 };
 
 struct EquipmentWaists {
-  EquipmentItem        data         [equipmentCounts.numWaistA] @ header.ptrs.waistArmor      [[name("Data")]];
+  ArmorPiece           stats        [equipmentCounts.numWaistA] @ header.ptrs.waistArmor      [[name("Stats"), comment("(was data)")]];
   EquipmentName        names        [equipmentCounts.numWaistA] @ header.ptrs.waistArmorNames [[name("Names")]];
   EquipmentDescription descriptions [equipmentCounts.numWaistA] @ __descWaists                [[name("Descriptions")]];
 };
 
 struct EquipmentLeg {
-  EquipmentItem        data         [equipmentCounts.numLegA]   @ header.ptrs.legArmor        [[name("Data")]];
+  ArmorPiece           stats        [equipmentCounts.numLegA]   @ header.ptrs.legArmor        [[name("Stats"), comment("(was data)")]];
   EquipmentName        names        [equipmentCounts.numLegA]   @ header.ptrs.legArmorNames   [[name("Names")]];
   EquipmentDescription descriptions [equipmentCounts.numLegA]   @ __descLegs                  [[name("Descriptions")]];
 };
 
-struct Equipments {
+// The 5 armor tables (was Equipments)
+struct ArmorTables {
   EquipmentHeads  head  @ header.ptrs.headArmor  [[name("Heads")]];
   EquipmentBodies body  @ header.ptrs.bodyArmor  [[name("Chests")]];
   EquipmentArms   arm   @ header.ptrs.armArmor   [[name("Arms")]];
@@ -164,7 +166,7 @@ struct Equipments {
   EquipmentLeg    leg   @ header.ptrs.legArmor   [[name("Legs")]];
 };
 
-Equipments equipments @ header.ptrs.headArmor [[name("Equipments")]];
+ArmorTables armorTables @ header.ptrs.headArmor [[name("Armor Tables"), comment("(was equipments)")]];
 
 // Pointers to the tables above, as the code indexes them: armor data by equip
 // type (header 0x94: legs, head, head again, chest, arms, waist), names by

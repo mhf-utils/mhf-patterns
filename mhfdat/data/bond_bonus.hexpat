@@ -12,7 +12,7 @@
 // Bytes +0x02 to +0x13 have no reader.
 // =======================
 struct BondBonusCost {
-    s16 bondPointCost [[comment("Read signed: bond_bonus_get_max_uses movsx + idiv, bond_bonus_info_draw / FUN_10392D80 cwde + jge")]];
+    s16 bondPointCost [[comment("Read signed: bond_bonus_get_max_uses movsx + idiv, bond_bonus_info_draw / quest_counter_bond_bonus_select_step (0x10392D80) cwde + jge")]];
     padding[18];
 };
 

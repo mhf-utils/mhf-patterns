@@ -1,18 +1,19 @@
+// was fixed_texts.hexpat
 #pragma once
 
 #include <mhfpac/utils/index.pat>
 
-StrRows<3> pChatReceiveLimitTexts @ header.ptrs.pChatReceiveLimitTexts;
-StrRows<4> pItemActionTexts @ header.ptrs.pItemActionTexts;
-StrRows<5> pItemActionSendTexts @ header.ptrs.pItemActionSendTexts;
-StrRows<3> pItemActionShortTexts @ header.ptrs.pItemActionShortTexts;
-StrRows<19> pQuestInfoTexts @ header.ptrs.pQuestInfoTexts;
-StrRows<8> pQuestMenuTexts @ header.ptrs.pQuestMenuTexts;
-StrRows<10> pQuestMenuShoutoutTexts @ header.ptrs.pQuestMenuShoutoutTexts;
-StrRows<92> pOptionItemNames @ header.ptrs.pOptionItemNames;
-StrRows<4> pOptionValueTexts @ header.ptrs.pOptionValueTexts;
-if (valid(header.ptrs.unk108))
-    CStr unk108 @ header.ptrs.unk108;
+TextRows<3> pChatReceiveLimitTexts @ header.ptrs.pChatReceiveLimitTexts;
+TextRows<4> pItemActionTexts @ header.ptrs.pItemActionTexts;
+TextRows<5> pItemActionSendTexts @ header.ptrs.pItemActionSendTexts;
+TextRows<3> pItemActionShortTexts @ header.ptrs.pItemActionShortTexts;
+TextRows<19> pQuestInfoTexts @ header.ptrs.pQuestInfoTexts;
+TextRows<8> pQuestMenuTexts @ header.ptrs.pQuestMenuTexts;
+TextRows<10> pQuestMenuShoutoutTexts @ header.ptrs.pQuestMenuShoutoutTexts;
+TextRows<92> pOptionItemNames @ header.ptrs.pOptionItemNames;
+TextRows<4> pOptionValueTexts @ header.ptrs.pOptionValueTexts;
+if (valid(header.ptrs.logFilePrefixCopy))
+    CStr logFilePrefixCopy @ header.ptrs.logFilePrefixCopy; // (was unk108)
 if (valid(header.ptrs.logLabel))
     CStr logLabel @ header.ptrs.logLabel;
 if (valid(header.ptrs.logFilePrefix))

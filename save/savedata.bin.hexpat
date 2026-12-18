@@ -79,8 +79,8 @@ bitfield PioneerBase {
 
 struct ArenaPet {
     u32 battleMinutes;
-    u16 countA;
-    u16 countB;
+    u16 wins [[comment("Was countA (client ArenaPetRecord.wins)")]];
+    u16 losses [[comment("Was countB (client ArenaPetRecord.losses)")]];
     s16 conditionPoints;
     u16 monster;
     u16 size;
@@ -110,7 +110,7 @@ struct Halk {
     u8   attack;
     u8   defense;
     u8   intellect;
-    u8   books[3];
+    u8   books[3] [[comment("The equipped Halk skill ids: copied to pl_halkSkillIds when the Halk enters a quest (save_image_layout.md, 2026-12-15)")]];
     u8   unk61;
     u8   elementNone;
     u8   elementFire;
@@ -136,8 +136,8 @@ struct GalleryLuck {
     u16 furnitureKind;
     u16 place;
     u16 series;
-    u16 rule;
-    u16 result;
+    u16 placementRule [[comment("Was rule (client GalleryLuckEntry.placement_rule)")]];
+    u16 luckText [[comment("Was result (client GalleryLuckEntry.luck_text)")]];
 };
 
 struct GalleryEvaluation {
@@ -278,6 +278,13 @@ bitfield TranscendEffect {
     locked : 1;
 };
 
+// 16 rows of 0x20 bytes, active flag at +0x19 (save_image_layout.md, 2026-12-15)
+struct NpcRequestItemRow {
+    u8 unk00[0x19];
+    u8 active;
+    u8 unk1A[6];
+};
+
 struct PresetName {
     char name[20];
 };
@@ -294,20 +301,24 @@ Gender gender @ 0x51;
 char name[16] @ 0x58;
 u32 hrp @ 0xAC;
 u32 zenny @ 0xB0;
-u8 questCompletedHr[0x70] @ 0xB4;
+u8 eventFlagWords[0x70] @ 0xB4 [[comment("Was questCompletedHr. The event flag words: event ids below 0x380 are bits of the u16 words here (word = id >> 4); ids from 0x380 up use the word at file 0x23D2C + (id >> 4) * 2 (save +0x23CDC, save_image_layout.md, 2026-12-15)")]];
 OptionFlags optionFlags @ 0xB4;
 
 EquipSlot equipmentBox[4500] @ 0x124;
 ItemStack itemBox[7000] @ 0x11A64;
 
-u32 progressFlagBits[8] @ 0x1F524;
+u32 questClearedBits[10] @ 0x1F524 [[comment("Was progressFlagBits[8]: one bit per entry of the client's 313-id quest table 0x11858518 (quest_id_save_flag_is_set / quest_clear_bit_set, save_image_layout.md, 2026-12-15)")]];
 u32 playtime @ 0x1F564;
 EquipSlot equipped[6] @ 0x1F608;
 u8 saveVersion @ 0x1F669;
 u8 characterCommentPrefix[3] @ 0x1F6B0;
-char characterComment[0x1D] @ 0x1F6B3;
+char characterComment[0x62] @ 0x1F6B3 [[comment("The profile comment: profile_comment_edit_open edits 0x62 bytes (was 0x1D long, save_image_layout.md, 2026-12-15)")]];
 WeaponClass weaponClass @ 0x1F715;
-EquipSetSlots equipSet @ 0x1F716;
+EquipSetSlots equipSet @ 0x1F716 [[comment("Equipment box index of each equipped part (equipped_box_indices, read by 96 functions, save_image_layout.md, 2026-12-15)")]];
+u16 legacyMonsterLargestSizes[128] @ 0x1F762 [[comment("Legacy monster records (save_image_layout.md, 2026-12-15)")]];
+u16 legacyMonsterSmallestSizes[128] @ 0x1F862;
+u16 legacyMonsterSlayCounts[128] @ 0x1F962;
+u16 legacyMonsterCaptureCounts[128] @ 0x1FA62;
 u16 absRanSuuSeeds[4] @ 0x1F722;
 u8 houseTier[5] @ 0x1FB6C;
 MytraData mytra @ 0x1FCB4;
@@ -324,42 +335,54 @@ u8 hunterGemLevel @ 0x1FDCD;
 u32 rastaUnlockBits @ 0x1FDDC;
 u8 rastaGuildLoyalty @ 0x1FDE0;
 u8 rastaGuildCred @ 0x1FDE1;
-u8 rastaHuntBits[6] @ 0x1FDE2;
+u8 rastaHuntOrderClearedBits[6] @ 0x1FDE2 [[comment("Was rastaHuntBits (client save +0x1FD92 rasta_hunt_order_cleared_bits)")]];
 
-u16 hr @ 0x1FDF6;
+u16 hr @ 0x1FDF6 [[comment("Plain in the file, XORed with g_hunter_rank_xor_key in memory")]];
 u8 currentSeason @ 0x1FDF8;
 u8 currentDay @ 0x1FDF9;
 u32 grp @ 0x1FDFC;
-u8 itemFlagBits[0xC0] @ 0x1FE04;
+u8 itemObtainedBits[0xC0] @ 0x1FE04 [[comment("Was itemFlagBits (client save +0x1FDB4 item_obtained_bits, u32[48])")]];
+u8 symbolColorId @ 0x1FEC6;
+u8 bukkaHuntRecordCountdown @ 0x1FEC7 [[comment("Decremented by bukka_count_up; its ring of 5 x 16 ids follows (save_image_layout.md, 2026-12-15)")]];
 
 PioneerBase pioneerBases[20] @ 0x1FF18;
 u32 pioneerWageLockHour @ 0x1FF40;
 u32 pioneerLastVisitHour @ 0x1FF44;
 u16 pioneerBuildPoints @ 0x1FF48;
 u8 pioneerMap @ 0x1FF56;
+u8 pioneerQuestDifficulty @ 0x1FF57;
 u8 pioneerWage @ 0x1FF58;
 u16 pioneerPublicMinutes @ 0x1FF5A;
 
 u32 gZenny @ 0x1FF64;
 u8 grEntryFlag @ 0x1FF68;
 LegendRastaContract legendRastaContract0 @ 0x1FFA6;
+u8 onlineMarkExtraIconIds[3] @ 0x1FFC1;
+u8 greatSlayingEntryBits @ 0x2000B [[comment("Great Slaying entry (save_image_layout.md, 2026-12-15)")]];
+u32 greatSlayingEntryExpireTime @ 0x2000C;
+u32 greatSlayingRegistrationEventId @ 0x20010;
 u32 hasyuCPoints @ 0x20014;
 
 ArenaPet arenaPets[3] @ 0x20098;
-u16 arenaCounts[2] @ 0x200EC;
+u16 arenaTotalWins @ 0x200EC [[comment("Was arenaCounts[0] (save_image_layout.md arena_total_wins, 2026-12-15)")]];
+u16 arenaTotalLosses @ 0x200EE [[comment("Was arenaCounts[1] (arena_total_losses)")]];
 u32 arenaTotalMinutes @ 0x200F0;
 
 s32 dojoTrainingPoints @ 0x200F4;
+NpcRequestItemRow npcRequestItemRows[16] @ 0x2010C;
 s32 dojoBestScores[28] @ 0x20394;
-u32 dojoBestTimes[28] @ 0x20438;
+u32 dojoBestTimes[28] @ 0x20438 [[comment("Best clear times in g_dojoQuestTimeLimits order: quests 101-109, 201-205, 10001-10009, 10101-10105 (save_image_layout.md, 2026-12-15)")]];
+u32 pendingStoryFlagGrantBits @ 0x204BC [[comment("Copied bit by bit into the story flags by quest_sync_post_gr_unlock_flags")]];
 
 u32 cp @ 0x212E4;
 u32 famousPoints @ 0x212E8;
 u8 reputationRankMax @ 0x212EC;
+u32 postBoostTime @ 0x21372 [[comment("0xFFFFFFFF for a new character; sent by lb_post_boost_time_try_send")]];
 u8 chestArmorSwayType @ 0x21376;
 Halk halk @ 0x2137C;
 EquipSetSlots lobbyEquipSet @ 0x21548;
 u8 lobbyEquipMode @ 0x21554;
+u16 everydayPresentLastDate @ 0x21560 [[comment("Packed Japan-time date of the smithy's daily present")]];
 
 GalleryPiece galleryPieces[50] @ 0x2232C;
 RentedToolGrades rentedToolGrades @ 0x22C4C;
@@ -369,19 +392,24 @@ u32 meowkaPotRentedBits @ 0x22C5C;
 u32 gardenDirtyFlags @ 0x22C60;
 ItemID meowkaPotItems[6] @ 0x22C68;
 RentedToolUses rentedToolUses @ 0x22C74;
+u8 goocooFarmRemodelRows[3] @ 0x22C84 [[comment("Ground, bed, pool: rows of the mhfdat goocooRemodel tables (save_image_layout.md, 2026-12-15)")]];
 u8 meowkaPotStages[6] @ 0x22C96;
 GalleryEvaluation galleryEvaluation @ 0x22C9C;
 u16 ryoudanPoints @ 0x22D16;
+u8 hasUnreadMail @ 0x22D18 [[comment("Non-zero at login turns the mail notice icon on")]];
 DivaStory divaStory @ 0x22D58;
-u16 title @ 0x23012;
+u16 huntingMedalClaimedMilestoneBits[171] @ 0x22E0C [[comment("By mhfdat huntingMedalMilestones slot column (save_image_layout.md, 2026-12-15)")]];
+u16 selectedTitleId @ 0x23012 [[comment("Was title (client save +0x22FC2 selected_title_id)")]];
 
 LegendRastaStoryFlags legendRastaStory @ 0x2385C;
 HunterNavi hunterNavi @ 0x23868;
 ResetDate legendRastaStoryResetDate @ 0x23980;
+s32 towerDuremudiraArrivalsTier0 @ 0x23A88 [[comment("Arrivals at the Duremudira floor, district 1 (duremudira_tower.md)")]];
 PlayerLevel playerLevels[20] @ 0x23A8C;
 TranscendEffect transcendEffects[20] @ 0x23B20;
 LegendRastaPersonalItems legendRastaContract0Urgent @ 0x23B70;
 u8 lockOnCamera @ 0x23BA7;
+s32 towerDuremudiraArrivalsTier1 @ 0x23BA8 [[comment("District 2")]];
 LegendRastaContract legendRastaContract1 @ 0x23BBA;
 LegendRastaPersonalItems legendRastaContract1Urgent @ 0x23BD4;
 u32 secretBookSrp[14] @ 0x23C0C;
@@ -389,7 +417,7 @@ HidenFlags secretBookFlags[14] @ 0x23C4C;
 u8 secretBookEffectBases[14] @ 0x23C5C;
 
 u8 keyQuestFlag[8] @ 0x23D20;
-u8 questCompletedGr[0x80] @ 0x23D2C;
+u8 eventFlagWordsHigh[0x80] @ 0x23D2C [[comment("Was questCompletedGr: the event flag words of ids from 0x380 up, word at 0x23D2C + (id >> 4) * 2, so only the bytes from 0x23D9C (ids 0x380-0x38F, town_event_gate_flags) are reached that way (save_image_layout.md)")]];
 u16 secretBookMissionClearCount @ 0x23DAC;
 u8 myMissionKills @ 0x23DAE;
 u16 divaSkill @ 0x23DB8;
@@ -399,9 +427,10 @@ LegendRastaPersonalItems legendRastaContract2Urgent @ 0x23DF4;
 u8 storageGuideExtreme @ 0x23E41;
 u8 itemBoxExtraPages @ 0x23E42;
 u8 equipBoxExtraPages @ 0x23E43;
-u32 duremudiraSlays @ 0x23E64;
-u32 monster91Slays @ 0x23E68;
-u32 whiteFatalisSlays @ 0x23E6C;
+// Spawns, not kills (hunting_road.md, save_image_layout.md, 2026-12-15)
+u32 roadDure1Spawns @ 0x23E64 [[comment("Was duremudiraSlays")]];
+u32 roadDure2Spawns @ 0x23E68 [[comment("Was monster91Slays")]];
+u32 whiteFatalisSpawns @ 0x23E6C [[comment("Was whiteFatalisSlays")]];
 
 ItemStack pouchItems[20] @ 0x23E78;
 ItemStack pouchAmmo[10] @ 0x23F18;

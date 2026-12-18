@@ -1,3 +1,4 @@
+// was core.pat
 #pragma once
 
 #include <std/mem.pat>
@@ -16,18 +17,4 @@ fn rows(u32 p, u32 stride) {
     while (rd16(p + n * stride) != 0xFFFF)
         n += 1;
     return n;
-};
-
-struct Rows<T, auto N> {
-    T r[N];
-};
-
-struct U8s<auto N> { u8 v[N]; };
-struct U16s<auto N> { u16 v[N]; };
-struct U32s<auto N> { u32 v[N]; };
-struct F32s<auto N> { float v[N]; };
-
-struct U16List {
-    u16 v[while(rd16($) != 0)];
-    u16 end;
 };

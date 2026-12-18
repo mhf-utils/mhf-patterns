@@ -45,13 +45,13 @@ struct UnreadU16List {
     u16 end;
 };
 
-Header118Pairs header118Pairs @ header.ptrs.hd_dll_af4e0f [[name("Header 0x118 Pairs")]];
-Header11CTriples header11CTriples @ header.ptrs.hd_dll_af4e3a [[name("Header 0x11C Triples")]];
+Header118Pairs header118Pairs @ header.ptrs.unk118Pairs [[name("Header 0x118 Pairs")]];
+Header11CTriples header11CTriples @ header.ptrs.unk11CTriples [[name("Header 0x11C Triples")]];
 char header170Text[11] @ header.ptrs.unk_0x170 [[name("Header 0x170 Text"), comment("2018/12/14 (EN, rain)")]];
 char header174Text[11] @ header.ptrs.unk_0x174 [[name("Header 0x174 Text"), comment("2019/02/06 (EN, rain)")]];
 char header178Text[11] @ header.ptrs.unk_0x178 [[name("Header 0x178 Text"), comment("2019/02/06")]];
 char header17CText[11] @ header.ptrs.unk_0x17c [[name("Header 0x17C Text"), comment("2018/12/06")]];
-u32 header1CCValues[importantNums.num1CCValues] @ header.ptrs.hd_dll_af583d [[name("Header 0x1CC Values"), comment("The last one is 0xFFFFFFFF")]];
-u32 header1D0Values[importantNums.num1D0Values] @ header.ptrs.hd_dll_af5843 [[name("Header 0x1D0 Values"), comment("The last one is 0xFFFFFFFF")]];
-UnreadU16List header21CList @ header.ptrs.hd_dll_af5849 [[name("Header 0x21C List"), comment("Empty: the end value only")]];
-UnreadU16List header220List @ header.ptrs.hd_dll_af584f [[name("Header 0x220 List")]];
+u32 header1CCValues[importantNums.num1CCValues] @ header.ptrs.unk1CCValues [[name("Header 0x1CC Values"), comment("The last one is 0xFFFFFFFF")]];
+u32 header1D0Values[importantNums.num1D0Values] @ header.ptrs.unk1D0Values [[name("Header 0x1D0 Values"), comment("The last one is 0xFFFFFFFF")]];
+UnreadU16List header21CList @ header.ptrs.unk21CList [[name("Header 0x21C List"), comment("Empty: the end value only")]];
+UnreadU16List header220List @ header.ptrs.unk220List [[name("Header 0x220 List")]];

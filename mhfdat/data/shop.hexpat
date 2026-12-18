@@ -3,7 +3,7 @@
 #include <mhfdat/data/combine_shop.hexpat>
 #include <mhfdat/data/shop_tower_medal.hexpat>
 
-struct SpecialShopHeader {
+struct SpecialShopLists {
 	ptr ptRoadShop;
 	ptr ptFestiShop;
 	ptr ptNCafe;
@@ -18,13 +18,13 @@ struct SpecialShopHeader {
 	ptr ptDojoOnlineComplete;
 };
 
-SpecialShopHeader sShopHeader @ header.ptrs.specialShops;
+SpecialShopLists specialShopLists @ header.ptrs.specialShops [[comment("12 pointers to the shop stock lists below, not a header (was sShopHeader, type SpecialShopHeader)")]];
 
 // Header 0x19C and 0x198 point into the same block (+0x4 and +0x18): the
-// NPC shop menu (FUN_104029C0) takes the stock of shop type 1-4 from 0x19C
+// NPC shop menu (special_shop_menu_init) takes the stock of shop type 1-4 from 0x19C
 // (Hunter Festival, N Cafe, special items or their SR version by
-// FUN_10B386F0, GCP exchange) and the dojo shop (FUN_1072AAF0) from 0x198.
-// The lists themselves are read through sShopHeader below.
+// sb_quest_use_chk_qst, GCP exchange) and the dojo shop (dojo_shop_stock_get) from 0x198.
+// The lists themselves are read through specialShopLists below.
 struct SpecialShopsNpcView {
     ptr ptFestiShop;
     ptr ptNCafe;
@@ -36,10 +36,10 @@ struct SpecialShopsNpcView {
 struct SpecialShopsDojoView {
     ptr ptDojoGeneral [[comment("Offline (gIsOnline 0), save byte +0x1FA4D < 2")]];
     ptr ptDojoHR5 [[comment("Offline, save byte +0x1FA4D >= 2")]];
-    ptr ptDojoDoneComps [[comment("Offline, FUN_1072A8F0 and FUN_1072A970 both 1")]];
+    ptr ptDojoDoneComps [[comment("Offline, lbtr_clear_normal_check and lbtr_clear_special_check both 1")]];
     ptr ptDojoOnline [[comment("Online, quest_flag_condition_special 0")]];
     ptr ptDojoOnlineSpecial [[comment("Online, quest_flag_condition_special not 0")]];
-    ptr ptDojoOnlineComplete [[comment("Online, FUN_1072AA70 1 (save flags of ids 0x2775-0x2779 all set)")]];
+    ptr ptDojoOnlineComplete [[comment("Online, shop_dojo_online_complete_check 1 (save flags of ids 0x2775-0x2779 all set)")]];
 };
 
 SpecialShopsNpcView specialShopsNpcView @ header.ptrs.specialShopsNpcView [[name("Special Shops NPC View")]];
@@ -78,15 +78,15 @@ struct DojoPrice {
 };
 
 
-RoadShopItem roadShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptRoadShop;
-NpcShopItem festiShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptFestiShop;
-NpcShopItem nCafeShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptNCafe;
-NpcShopItem gcpShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptGCPExchange;
-NpcShopItem specialItemShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptSpecialItemShop;
-NpcShopItem specialItemShopSR[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptSpecialItemShopSR1;
-DojoPrice dojoShop[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoGeneral;
-DojoPrice dojoShopHR5[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoHR5;
-DojoPrice dojoShopDone[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoDoneComps;
-DojoPrice dojoShopOnline[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoOnline;
-DojoPrice dojoShopOnlineSpecial[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoOnlineSpecial;
-DojoPrice dojoShopOnlineComplete[while(std::mem::read_unsigned($,4))] @ sShopHeader.ptDojoOnlineComplete;
+RoadShopItem roadShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptRoadShop;
+NpcShopItem festiShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptFestiShop;
+NpcShopItem nCafeShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptNCafe;
+NpcShopItem gcpShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptGCPExchange;
+NpcShopItem specialItemShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptSpecialItemShop;
+NpcShopItem specialItemShopSR[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptSpecialItemShopSR1;
+DojoPrice dojoShop[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoGeneral;
+DojoPrice dojoShopHR5[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoHR5;
+DojoPrice dojoShopDone[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoDoneComps;
+DojoPrice dojoShopOnline[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoOnline;
+DojoPrice dojoShopOnlineSpecial[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoOnlineSpecial;
+DojoPrice dojoShopOnlineComplete[while(std::mem::read_unsigned($,4))] @ specialShopLists.ptDojoOnlineComplete;

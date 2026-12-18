@@ -38,7 +38,7 @@ struct WeaknessLevelRows {
 
 struct PosRow {
     float unk00[4];
-    Pos16 v[4];
+    Pos16 coords[4] [[comment("(x, y) screen positions in the low s16 of each iparam (rows 17-19, mhfsqd.md section 1) (was v)")]];
 };
 
 struct LevelStepRow {
@@ -99,18 +99,18 @@ struct ParamBlock<auto N> {
     if (N >= 18) PosRow panelPositions;
     if (N >= 19) PosRow listPositionsA;
     if (N >= 20) PosRow listPositionsB;
-    if (N >= 21) LevelStepRow pointLevelStep;
+    if (N >= 21) LevelStepRow pointLevelStep [[comment("step: UD part-break points scale (n - 1) * step + 1 (ud_calc_part_break_points)")]];
     if (N >= 24) FriendshipRow powerOfFriendship[3];
     if (N >= 25) AffinityRow affinityUp;
-    if (N >= 26) GateRow udEventGate;
-    if (N >= 27) MonsterBonusRow monsterBonus;
+    if (N >= 26) GateRow udEventGate [[comment("ud_tactics_area_lock_gate_check")]];
+    if (N >= 27) MonsterBonusRow monsterBonus [[comment("flaggedRate: step whose QuestWork bit is set (ud_part_break_is_developed); bonusPoints: ud_contrib_monster_points")]];
     if (N >= 28) ResRow fireResUp;
     if (N >= 29) ResRow waterResUp;
     if (N >= 30) ResRow iceResUp;
     if (N >= 31) ResRow thunderResUp;
     if (N >= 32) ResRow dragonResUp;
     if (N >= 33) ResRow allResUp;
-    if (N >= 34) StaminaRateRow regenStaminaRate;
+    if (N >= 34) StaminaRateRow regenStaminaRate [[comment("byValue[prayer 4 value - 1] multiplies the stamina delta (kiju_regen_stamina_rate_get)")]];
     if (N > 34) ParamRow extraRows[N - 34];
 };
 

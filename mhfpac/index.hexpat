@@ -11,19 +11,19 @@
 
 // CONDITIONAL DISPLAY: Include specific modules based on defined flags
 #ifdef __DATA_CRAFTING
-#include <mhfpac/data/crafting.hexpat>
+#include <mhfpac/data/workshop_upgrades_npc_requests.hexpat>
 #endif
 
 #ifdef __DATA_DIALOGS
-#include <mhfpac/data/dialogs.hexpat>
+#include <mhfpac/data/dialogs_talks_titles_help_navi.hexpat>
 #endif
 
 #ifdef __DATA_FIXED_TEXTS
-#include <mhfpac/data/fixed_texts.hexpat>
+#include <mhfpac/data/menu_rows_and_labels.hexpat>
 #endif
 
 #ifdef __DATA_GUIDE_TOPICS
-#include <mhfpac/data/guide_topics.hexpat>
+#include <mhfpac/data/guide_topics_jumbo_articles.hexpat>
 #endif
 
 #ifdef __DATA_KEY_CONFIG
@@ -31,11 +31,11 @@
 #endif
 
 #ifdef __DATA_PLAYER
-#include <mhfpac/data/player.hexpat>
+#include <mhfpac/data/appearance_notices_recipes.hexpat>
 #endif
 
 #ifdef __DATA_TEXT_GROUPS
-#include <mhfpac/data/text_groups.hexpat>
+#include <mhfpac/data/text_list_groups.hexpat>
 #endif
 
 #ifdef __DATA_TEXT_LISTS
@@ -43,5 +43,5 @@
 #endif
 
 #ifdef __DATA_UI_TABLES
-#include <mhfpac/data/ui_tables.hexpat>
+#include <mhfpac/data/counts_panels_labels_wallpapers.hexpat>
 #endif

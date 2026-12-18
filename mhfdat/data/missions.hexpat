@@ -23,7 +23,7 @@ struct MyMissionObjective {
 };
 
 struct Sr500Ability {
-  u8 isGsr           [[comment("my_mission_check_requirements: 0 = srRequirement <= PlayerWork +0xD40, else FUN_10B395D0 and GsbGetRank")]];
+  u8 isGsr           [[comment("my_mission_check_requirements: 0 = srRequirement <= PlayerWork +0xD40, else gsr_get_highest_rank and GsbGetRank")]];
   padding[1];
   u16 srRequirement  [[comment("10000 ends the list (sb_sr500_abi_get, gsb_sr500_abi_get)")]];
   u8 missionNumber   [[comment("Counted when <= the cleared mission count")]];
@@ -31,7 +31,7 @@ struct Sr500Ability {
 };
 
 MyMissionObjective myMissionObjectives[250] @ header.ptrs.my_mission_objective [[name("My Mission Objectives")]];
-Sr500Ability sr500Abilities[251] @ header.ptrs.my_mission_data [[name("SR500 Abilities")]];
+Sr500Ability sr500Abilities[251] @ header.ptrs.sr500Abilities [[name("SR500 Abilities")]];
 
 // =======================
 // My Mission set objectives (header 0x534): blocks of 10 rows of 20 bytes, the
@@ -46,7 +46,7 @@ Sr500Ability sr500Abilities[251] @ header.ptrs.my_mission_data [[name("SR500 Abi
 // block 3. selsmission__10cLBMISSIONFv stores the chosen row in menu work +0xB0;
 // selmmission__10cLBMISSIONFv does the same from header 0x530 (myMissionMSets:
 // same layout, block DAT_1E76AE92, no board check reads it; Wii U selmmission
-// reads slot 0x55C); FUN_1035EC60 and my_mission_load_active_data read the row
+// reads slot 0x55C); cLBMISSION_sr_info_disp and my_mission_load_active_data read the row
 // there. Identical on the EN, JP and rain files.
 // =======================
 
@@ -57,16 +57,16 @@ bitfield MyMissionSetFlags {
 
 struct MyMissionSetObjective {
     u8 unk00 [[comment("The block number; no reader")]];
-    u8 unk01 [[comment("No reader: the row number in the block; FUN_1035EC60 pushes it + 1 to FUN_10B387B0, which ignores it")]];
+    u8 unk01 [[comment("No reader: the row number in the block; cLBMISSION_sr_info_disp pushes it + 1 to FUN_10B387B0, which ignores it")]];
     u16 monster [[format("fmtMonsterIdU16")]];
-    u16 talkId [[comment("NPC talk line (DAT_1EE24530) when the mission is taken: FUN_1035EC60")]];
+    u16 talkId [[comment("NPC talk line (DAT_1EE24530) when the mission is taken: cLBMISSION_sr_info_disp")]];
     u16 unk06 [[comment("No reader; 36 on every row of the 3 files")]];
     u16 unk08 [[comment("No reader; 37 on every row of the 3 files")]];
     u16 talkIdActive [[comment("NPC talk line (DAT_1EE24530) from my_mission_load_active_data")]];
-    u16 minJoinRank [[comment("Board: <= quest joinRankMin, not checked on G rank quests; menu: SbGetRank() must reach it (FUN_1035EC60)")]];
+    u16 minJoinRank [[comment("Board: <= quest joinRankMin, not checked on G rank quests; menu: SbGetRank() must reach it (cLBMISSION_sr_info_disp)")]];
     u8 unk0E [[comment("No reader; values 2 x45, 3 x37, 1 x18")]];
     MyMissionSetFlags flags;
-    u16 payItem [[format("getItemName"), comment("0 = nothing to hand in (FUN_1035EC60)")]];
+    u16 payItem [[format("getItemName"), comment("0 = nothing to hand in (cLBMISSION_sr_info_disp)")]];
     u8 payItemCount;
     padding[1];
 };

@@ -34,7 +34,7 @@ enum WeaponClass : u8 {
 };
 
 struct EquipSlot {
-    u8  flags;
+    u8  flags [[comment("Bit 0: slot in use (EquipBoxEntry, save_image_layout.md / partner_equip_box_add)")]];
     EquipType type;
     u16 id;
     u16 level;

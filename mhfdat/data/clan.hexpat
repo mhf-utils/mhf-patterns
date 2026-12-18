@@ -22,7 +22,7 @@ enum ClanTargetAction : s8 {
 
 struct ClanMissionTarget {
     MonsterID monster [[comment("g_clanMissionMonster, printed with pMonsterNames (clan_mission_format_target)")]];
-    u8 partCode [[comment("Bit of the EnemyWork +0xCA8 mask the mission tests (FUN_10894620); sent in 4 bits")]];
+    u8 partCode [[comment("Bit of the EnemyWork +0xCA8 mask the mission tests (clan_mission_part_broken_ck, 0x10894620); sent in 4 bits")]];
     s8 partNameIndex [[comment("pMonsterPartNames index, read signed (clan_mission_format_target)")]];
     ClanTargetAction action [[comment("pBreakCutTexts index, read signed (clan_mission_format_target)")]];
 };
@@ -81,7 +81,7 @@ GuildIconMonsterIconRow guildIconMonsterIcons[importantNums.numGuildIconMonsterI
 // page "猟団実績pt", pClanConquestTexts[0x3E] "%s1体 %d"); at quest end
 // quest_complete_idle_update sends the row of the quest monster when it is the
 // live target (clan_conquest_target_monster_get) and at least 2 non-mercenary
-// party members share the player's PlayerWork +0xC94 value; that search stops at
+// party members share the player's PlayerWork +0xC94 clanId (was pl_warpDestId; street_names.md 6b); that search stops at
 // a zero monster, not at the terminator. Header 0xA58: the
 // 25 support conditions (支援条件); the active row is
 // clan_conquest_support_condition_index() % 25, each kill of its monster

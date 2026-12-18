@@ -6,19 +6,19 @@
 struct ImportantNumbers {
     padding[0x8];
 
-    // Offset 0x8: items (header 0xFC, 0x100); FUN_104E8A20 / Deco_item_check refuse an item id >= it
+    // Offset 0x8: items (header 0xFC, 0x100); lb_itembox_search_eq_deco_skill_word_chk (0x104E8A20) / Deco_item_check refuse an item id >= it
     u16 numItems
         [[name("Number of Items")]];
 
-    // Offset 0xA: decoration id rows (header 0xF8, 0x14 bytes); FUN_104E8A20 refuses an item's deco row >= it
+    // Offset 0xA: decoration id rows (header 0xF8, 0x14 bytes); lb_itembox_search_eq_deco_skill_word_chk (0x104E8A20) refuses an item's deco row >= it
     u16 numDecoIds
         [[name("Number of Decoration Id Rows")]];
 
-    // Offset 0xC: combine pair records (header 0x104, 8 bytes), FUN_105E3030
+    // Offset 0xC: combine pair records (header 0x104, 8 bytes), combine_is_item_craftable (0x105E3030)
     u16 numCombinePairRecords
         [[name("Number of Combine Pair Records")]];
 
-    // Offset 0xE: combine triple records (header 0x10C, 8 bytes), FUN_105E3030
+    // Offset 0xE: combine triple records (header 0x10C, 8 bytes), combine_is_item_craftable (0x105E3030)
     u16 numCombineTripleRecords
         [[name("Number of Combine Triple Records")]];
 
@@ -143,7 +143,7 @@ struct ImportantNumbers {
     u16 numHunterPearlSkillLists
         [[name("Number of Hunter Pearl Skill Lists")]];
 
-    // Offset 0x60: Caravan tier levels (9: levels 0-8); FUN_104996F0 lists the upgrade rows of header 0x234 while row < this - 1
+    // Offset 0x60: Caravan tier levels (9: levels 0-8); Lb_put_hgbuyList (0x104996F0) lists the upgrade rows of header 0x234 while row < this - 1
     u16 numCaravanTierLevels
         [[name("Number of Caravan Tier Levels")]];
 
@@ -282,11 +282,11 @@ struct ImportantNumbers {
     u16 numSecretBookEffectLists
         [[name("Number of Secret Book Effect Lists")]];
 
-    // Offset 0xDA: inner body models (header 0x31C)
+    // Offset 0xDA: inner body models (header 0x31C); also the inner bound of the appearance change menu (lb_change_undo_data, costume.md)
     u16 numInners
         [[name("Number of Inners")]];
 
-    // Offset 0xDC: Partner faces (header 0x320)
+    // Offset 0xDC: Partner faces (header 0x320); minus 4 = the face bound of the appearance change menu (lb_change_undo_data, costume.md)
     u16 numPartnerFaces
         [[name("Number of Partner Faces")]];
 
@@ -309,7 +309,7 @@ struct ImportantNumbers {
     u16 numBoxSearchZenithSkills
         [[name("Number of Box Search Zenith Skills")]];
 
-    // Offset 0xF4: Legend Rasta loadouts (header 0x35C, 0x70 bytes); legend_rasta_loadout_index_get / FUN_1044E8A0 loop over them
+    // Offset 0xF4: Legend Rasta loadouts (header 0x35C, 0x70 bytes); legend_rasta_loadout_index_get / lrasta_npc_menu_open (0x1044E8A0) loop over them
     u16 numLegendRastaLoadouts
         [[name("Number of Legend Rasta Loadouts")]];
 
@@ -723,7 +723,7 @@ struct ImportantNumbers {
 
     padding[0xA];
 
-    // Offset 0x238: random sigil recipes (header 0x620, FUN_105625F0) and their
+    // Offset 0x238: random sigil recipes (header 0x620, sigil_craft_recipe_list_build (0x105625F0)) and their
     // skill blacklists (header 0x628, relocated by the loader)
     u16 numSigilCraftingRecipes
         [[name("Number of Sigil Crafting Recipes")]];
@@ -1272,4 +1272,4 @@ struct EquipmentCounts {
 	u16 numRangedW;
 };
 
-EquipmentCounts equipmentCounts @ header.ptrs.hd_dll_af47af [[name("Equipment Counts")]];
+EquipmentCounts equipmentCounts @ header.ptrs.equipmentCounts [[name("Equipment Counts")]];

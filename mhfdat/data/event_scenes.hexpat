@@ -26,8 +26,8 @@ enum EventSceneOp : u16 {
     ResetAimCounters = 0x05,
     SetEventCameraFlag = 0x06, // event camera state bit 8
     LoadEventMotion = 0x07, // load_event_motion_file
-    SpawnObject = 0x08, // FUN_113E8F80 -> FUN_113E7BE0
-    RemoveObject = 0x09, // FUN_113E7B50: frees the objects whose +0xCE == id
+    SpawnObject = 0x08, // FUN_113E8F80 -> event_scene_object_spawn (0x113E7BE0)
+    RemoveObject = 0x09, // event_object_remove_by_id (0x113E7B50): frees the objects whose +0xCE == id
     BindEntity = 0x0A, // event_scene_bind_entity_slot
     BindMonsterBySpawn = 0x0B, // event_scene_bind_monster_by_spawn_index
     BindSpecialEntity = 0x0C, // the travel menu entity, else the monster with unique work 0xE9 (type 5)
@@ -53,40 +53,40 @@ enum EventSceneOp : u16 {
     MonsterStartAction = 0x20, // Monster_StartAction_Seeded (types 3, 6)
     MonsterActionTransition = 0x21, // Monster_ActionTransition_RNG (type 3)
     StartEntityMotion = 0x22, // entity_action_start_motion
-    StartEntityMotionLayer = 0x23, // FUN_10850120 (entity_motion_layer_start)
+    StartEntityMotionLayer = 0x23, // em_char_set2 (0x10850120)
     SetEntityScaleFactor = 0x24, // event_scene_cb_set_entity_scale_factor
     ActivateMonsterHitSphere = 0x25, // Monster_ActivateHitboxSphere
-    SetEntityMotion = 0x26, // +0x32C motion, +0x324 blend / 2, +0x31C (FUN_106A8390 / FUN_106A82D0)
+    SetEntityMotion = 0x26, // +0x32C motion, +0x324 blend / 2, +0x31C (entity_motion_set_blend (0x106A8390) / Lb_pl_chr_set (0x106A82D0))
     SetEntityAction = 0x27, // Lb_act_set: actCategory / actType
     RequestEntityMotion = 0x28, // entity_request_motion
     RequestEntityOrWeaponMotion = 0x29, // entity_request_motion, else player_set_weapon_motion_id_and_duration
     SetEntityActionState = 0x2A, // set_entity_action_state
     StartEntityMotions = 0x2B, // event_scene_start_entity_motions
-    StageObjectsReset = 0x2C, // FUN_113E9210: every gNsoObjectsArr object
-    StageObjectsSet = 0x2D, // FUN_113E92A0: every gNsoObjectsArr object
-    SpawnEffectAt = 0x2E, // FUN_113D6500 -> FUN_113D6250
+    StageObjectsReset = 0x2C, // NsoRequestEvent (0x113E9210): every gNsoObjectsArr object
+    StageObjectsSet = 0x2D, // event_scene_stage_objects_set (0x113E92A0): every gNsoObjectsArr object
+    SpawnEffectAt = 0x2E, // effect_request_unit_scale (0x113D6500) -> NeoEffectRequest2 (0x113D6250)
     QueueEffectMessage = 0x2F, // effect_msg_queue_request
     SetEntityVisible = 0x30, // event_scene_cb_set_entity_visibility
     PlaySequencerTrack = 0x31, // event_camera_play_sequencer_track
-    SetMonsterRecognition = 0x32, // FUN_10854BF0: per-player bits, recognition timers from mhfemd prmsys
+    SetMonsterRecognition = 0x32, // monster_recognition_players_set (0x10854BF0): per-player bits, recognition timers from mhfemd prmsys
     SetMonsterAiState = 0x33, // Monster_AI_SetActiveState
     SetEntityMoveMode = 0x34, // entity byte +0x410
-    ReleaseMonster = 0x35, // FUN_1085C310 / FUN_10851D70
-    Op36 = 0x36, // FUN_10BAE9D0; no script uses it
+    ReleaseMonster = 0x35, // Em_ikari_reset (0x1085C310) / em_ikari_set (0x10851D70)
+    PlayerVibration = 0x36, // vib_set_pl (0x10BAE9D0); no script uses it
     SetEntityShadow = 0x37, // event_scene_cb_set_entity_shadow_flag
     SetEntityStance = 0x38, // toggles entity +0x12 bit 0, resets the action state
-    BgmPlay = 0x39, // FUN_10B6D190: g_bgm_target_volume, g_bgm_current_track_id
-    BgmOp3A = 0x3A, // FUN_10817670; no script uses it
-    BgmOp3B = 0x3B, // FUN_10816EA0; no script uses it
-    BgmChannelPlay = 0x3C, // FUN_10816E70: channel target volume 0, music_enqueue_play_task
+    BgmPlay = 0x39, // bgm_play_track_at_volume (0x10B6D190): g_bgm_target_volume, g_bgm_current_track_id
+    StreamFadeInVolume = 0x3A, // str_fadein_vol (0x10817670); no script uses it
+    StreamPlayBgmVolume = 0x3B, // str_play_use_bgm_vol (0x10816EA0); no script uses it
+    BgmChannelPlay = 0x3C, // event_scene_bgm_channel_play (0x10816E70): channel target volume 0, music_enqueue_play_task
     BgmApplyVolume = 0x3D, // music_apply_volume
-    BgmOp3E = 0x3E, // FUN_10817640; no script uses it
+    StreamFadeIn = 0x3E, // str_fadein (0x10817640); no script uses it
     BgmFadeIn = 0x3F, // music_start_fade_in
-    LocalPlayerOp40 = 0x40, // FUN_10B6B7A0(local player); no script uses it
-    BgmOp41 = 0x41, // FUN_10816F60; no script uses it
-    BgmChannelControl = 0x42, // FUN_10817290: music_cmd_slot_control 1 on the channel's slot
+    LocalPlayerSe = 0x40, // adx_se_set (0x10B6B7A0) on the local player; no script uses it
+    BgmSetVolumeAndPlay = 0x41, // bgm_set_volume_and_play (0x10816F60); no script uses it
+    BgmChannelControl = 0x42, // bgm_channel_control (0x10817290): music_cmd_slot_control 1 on the channel's slot
     PlaySe = 0x43, // gSeReq
-    SetOnlineMenuRestore = 0x44, // FUN_10B58920: g_event_scene_online_menu_restore
+    SetOnlineMenuRestore = 0x44, // event_scene_online_menu_restore_set (0x10B58920): g_event_scene_online_menu_restore
     BgmSelectByArea = 0x45, // bgm_select_track_by_area
     SetA558 = 0x46, // *(DAT_1E73F8B0 + 0xA558) = value
     SetEntityModelEntry = 0x47, // FUN_1078B530 (entity +0x678 rows of 0x1C0, index <= 0x75)
@@ -107,7 +107,7 @@ enum EventSceneOp : u16 {
     SetCameraAngle = 0x56, // g_event_cam_script_angles, camera_transform_and_update
     SetCameraZoom = 0x57, // town only: camera_active_zoom_value, clamped to 0 .. zoom_scale_factor
     PlayEntitySound = 0x58, // entity_bank6_sound_play
-    HalkSetAction = 0x59, // FUN_10ACECD0 on a Halk (type 6, +3 == '+')
+    HalkSetAction = 0x59, // halk_set_action (0x10ACECD0) on a Halk (type 6, +3 == '+')
     HalkSetTarget = 0x5A, // Halk +0x540 = the target slot's sub id (| 0x80 for players)
     ConstructEntity = 0x5B // event_scene_entity_ctor_dispatch (kind < 7)
 };

@@ -3,11 +3,11 @@
 #include <misc/types.pat>
 
 struct mhfrcc_header {
-    ptr pData       [[name("Entries Pointer")]];
-    u32 lenData     [[name("Number of entries")]];
-    ptr pStrings    [[name("String Pointer Table Pointer")]];
-    u32 lenStrings  [[name("Number of strings")]];
-    ptr pOrder      [[name("Display Order Pointer")]];
+    ptr pEventBanners [[name("Event Banners Pointer"), comment("Was pData")]];
+    u32 eventBannerCount [[name("Number of event banners"), comment("Was lenData")]];
+    ptr pMenuTexts    [[name("Menu Texts Pointer"), comment("Was pStrings")]];
+    u32 menuTextCount [[name("Number of menu texts"), comment("Was lenStrings")]];
+    ptr pBannerOrder  [[name("Banner Display Order Pointer"), comment("Was pOrder")]];
 };
 
 mhfrcc_header header @ 0x00 [[name("mhfrcc Header")]];

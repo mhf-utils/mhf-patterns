@@ -18,4 +18,4 @@ struct TowerMedalShop {
 	u32 price [[name("Price")]];
 };
 
-TowerMedalShop towerShopMedal[std::mem::read_unsigned(header.ptrs.extraCounters + 0x0E, 2)] @ header.ptrs.towerMedalShop [[name("Tower Medal Shop")]];
+TowerMedalShop towerShopMedal[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts + 0x0E, 2)] @ header.ptrs.towerMedalShop [[name("Tower Medal Shop")]];

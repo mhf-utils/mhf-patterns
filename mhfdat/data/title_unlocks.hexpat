@@ -6,7 +6,7 @@
 // =======================
 // Hunter title unlocks (header 0xA6C): conditions that give a title (称号). A
 // title is a bit of the save title bits (ctx +0x21327 + 0x260D); giving one sets
-// the bit, sends it to the server (FUN_115113E0 0x7C), adds it to the quest
+// the bit, sends it to the server (terminal_log_entry_push 0x7C), adds it to the quest
 // result list and shows mhfpac pQuestEventTexts[25] 新しい称号を手に入れました.
 // Three lists: monster rows (title_unlock_check_quest_monsters at quest end),
 // evolution weapon rows (title_unlock_check_evo_weapons, after an equipment flag
@@ -19,7 +19,7 @@ bitfield TitleUnlockMonsterFlags {
     needsFlag1E76BADA : 1 [[comment("DAT_1E76BADA set")]];
     notInSecondBits : 1 [[comment("the monster's bit of quest work +0xF81 must be clear")]];
     variant : 1 [[comment("em_variation_check(monster, 0xF); title_unlock_monster_row_met also needs no online room")]];
-    special : 1 [[comment("gGetHagiLv() == 9 and gGetMonsterStatus() == 0x43 (FUN_10AC33C0); title_unlock_monster_row_met also needs no online room")]];
+    special : 1 [[comment("gGetHagiLv() == 9 and gGetMonsterStatus() == 0x43 (quest_hagi9_status43_check); title_unlock_monster_row_met also needs no online room")]];
     padding : 11;
 };
 

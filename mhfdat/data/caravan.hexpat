@@ -130,9 +130,9 @@ RankingGroup caravanRankingGroups[16]
 // relocates the same 39 pointers of each row), routes 10001-20010 of groups
 // 1-11, then 24 zero bytes. No reader on HD: every 0x10C-row reader goes
 // through header 0x91C.
-RankingRoute header878Routes[importantNums.num878Routes]
-    @ header.ptrs.hd_dll_af7b91
-    [[name("Header 0x878 Routes")]];
+RankingRoute unreadRankingRoutes[importantNums.num878Routes]
+    @ header.ptrs.unreadCaravanRankingRoutes
+    [[name("Unread Ranking Routes (Header 0x878)"), comment("(was header878Routes)")]];
 
 // =======================
 // Gem skills (header 0xF0): 0x30 bytes each until a skill id of -1; one list
@@ -163,7 +163,7 @@ struct GemSkillList {
 
 ptVar<GemSkillList> gemSkillLists[importantNums.numHunterPearlSkillLists]
     @ header.ptrs.hunterPearlSkillLists
-    [[name("Gem Skill Lists")]];
+    [[name("Gem Skill Lists"), comment("Skills offered per tier (hunterPearl_build_available_skill_list); with course 12 list 6 (below G rank) or 8 (G rank) is used and every skill counts as unlocked (hunter_jewel.md 5)")]];
 
 struct CaravanTier {
     s32 cpCost                  [[comment("To upgrade from this tier; halved with course 3 or 7 (CDQ / SAR), compared signed with the CP balance")]];
@@ -191,9 +191,9 @@ CaravanTier caravanTiers[importantNums.numHunterPearlSkillLists + 1]
 struct CaravanCpRates {
     u16 festivalScoreRate [[comment("Index 0, percent: quest result totals +0x1AC4 + +0x1B14 + +0x1B24 x this / 100 = the Pallone Festival score (mhfpac pQuestResultTexts[303])")]];
     u16 unk02[4] [[comment("Indexes 1-4: no reader (no caravan_cp_rate_get call asks for them); 25 on the 3 files")]];
-    u16 gMonsterHuntCpRate [[comment("Index 5, percent: in G rank each hunt of a monster of the caravan price list gives price x list rate / 100 x this / 100 x gMonsterHuntCpPercent / 100 CP (FUN_10B11B30 adds it to quest result +0x1ABC, FUN_10B2D8B0 prints it); the price board shows price x this / 100 (lobby mode 0xC9), then x gMonsterHuntCpPercent / 100 (mode 0xFE)")]];
+    u16 gMonsterHuntCpRate [[comment("Index 5, percent: in G rank each hunt of a monster of the caravan price list gives price x list rate / 100 x this / 100 x gMonsterHuntCpPercent / 100 CP (caravan_monster_hunt_cp_tally (0x10B11B30) adds it to quest result +0x1ABC, quest_result_ui_append_caravan_cp_reward_rated_section (0x10B2D8B0) prints it); the price board shows price x this / 100 (lobby mode 0xC9), then x gMonsterHuntCpPercent / 100 (mode 0xFE)")]];
     u16 finessExtCpRate [[comment("Index 6, percent")]];
-    u16 monsterHuntCpPercent [[comment("Index 7, percent: below G rank a hunt gives price x 9 / 100 x this / 100 CP (FUN_10B11B30, FUN_10B2D8B0); the price board shows it in lobby mode 0xFD (FUN_10773E10)")]];
+    u16 monsterHuntCpPercent [[comment("Index 7, percent: below G rank a hunt gives price x 9 / 100 x this / 100 CP (caravan_monster_hunt_cp_tally, quest_result_ui_append_caravan_cp_reward_rated_section); the price board shows it in lobby mode 0xFD (caravan_price_board_rows_draw, 0x10773E10)")]];
     u16 gMonsterHuntCpPercent [[comment("Index 8, percent: last factor of the G rank hunt CP (gMonsterHuntCpRate)")]];
     u16 unk12 [[comment("Index 9: no reader; 100 on the 3 files")]];
 };

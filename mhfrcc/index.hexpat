@@ -7,13 +7,13 @@
 
 // CONDITIONAL DISPLAY: Include specific modules based on defined flags
 #ifdef __DATA_ENTRIES
-#include <mhfrcc/data/entries.hexpat>
+#include <mhfrcc/data/event_banners.hexpat>
 #endif
 
 #ifdef __DATA_ORDER
-#include <mhfrcc/data/order.hexpat>
+#include <mhfrcc/data/banner_order.hexpat>
 #endif
 
 #ifdef __DATA_STRINGS
-#include <mhfrcc/data/strings.hexpat>
+#include <mhfrcc/data/menu_texts.hexpat>
 #endif

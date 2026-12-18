@@ -5,16 +5,21 @@
 // =======================
 // Hit volumes (Ghidra HitzoneInfo, same 0x28 layout as the monster hurtbox
 // tables, walked by the same code). A list ends at transform_idx 0xFFFF.
-// Attack lists: groups[A.group_index].slot0 becomes hit +0xA0 at shell init
+// Attack lists: volume_groups[attacks[].volume_group].default_volumes becomes hit +0xA0 at shell init
 // (hitbox_process_collision_shapes); hurtbox lists: process_hitbox_collision.
 //
 // Space (transform_hitbox): bone rows are local to the bone matrix (rotated,
 // then + bone translation), radius x entity +0xB8 (monster size). Shell rows
-// (0x77-0x7F) scale offsets and radius by slot +0xEC (Table B scale_pct x 0.01).
+// (0x77-0x7F) scale offsets and radius by slot +0xEC (shell_tuning scale_pct x 0.01).
 //
-// Slots: every path reads slot0, except kind 100 (Tonfa, FUN_11204580:
-// slot[(s8)PlayerWork +0xB28 % 3]) and kind 502 (shell_k502_shell_init:
-// groups[1 + owner +0xDA8].slot[owner +0xDB0]); slots 3-7 are always copies.
+// Slots: every path reads default_volumes (slot 0), except Tonfa (100, shell_k100_i
+// 0x11204580: slot[(s8)PlayerWork +0xB28 % 3] = Tonfa mode, +0xB28 being
+// pl_syncedWeaponLevel = synced level x 3 + mode; tonfa.md) and TowerGimmick02 (502, shell_k502_shell_init:
+// volume_groups[1 + owner +0xDA8].slot[owner +0xDB0]) and the Switch Axe F / Magnet Spike shells
+// (106 / 107 / 120 / 121: slot[weapon reach], getPlateSkillWeaponReachPlate 0x10899270 = WeaponLength
+// 0 Medium, 1 Short, 2 Very Short, 3 Long, 4 Very Long, after the reach sigil; read by
+// shell_k120_sdt_params_get 0x11323160 / shell_k121_sdt_params_get 0x101E8820, which indexes the group
+// by shell id). In the file those groups have 8 equal slots; slots 5-7 have no reader.
 // =======================
 
 enum HitShape : u16 {
@@ -68,7 +73,7 @@ struct HitVolume {
         u16 gate_count [[comment("Volumes skipped after this header")]];
     } else {
         HitShape shape;
-        u16 hzv_index [[comment("Hurtbox: hitzone value row (get_hzvs); attack: sharp_col_b column 3 when == 1")]];
+        u16 hzv_index [[comment("Hurtbox: hitzone value row (get_hzvs); attack: sharpness_column_fallback column 3 when == 1")]];
     }
     u16 part_index [[comment("Hurtbox: monster body part (part gauge +0xCF2 via mhfemd pTonfaGaugeGroup, & 7 for breakthrough / part break bonus)")]];
     HitVolumeFlags flags;
@@ -81,7 +86,8 @@ struct HitVolume {
     float pos2_z;
 };
 
-struct NodeList {
+// One hit volume list, walked to transform_idx 0xFFFF by mhfsdt_bin_load and the hitbox code (was NodeList)
+struct HitVolumeList {
     HitVolume volumes[while(rd16($) != 0xFFFF)];
     u16 terminator [[color("E53935")]];
 };
@@ -101,18 +107,19 @@ fn slotLinked(u32 p, u32 i) {
 
 struct SlotRef<auto I> {
     if (slotLinked($, I))
-        NodeList *list : FileOffset;
+        HitVolumeList *volume_list : FileOffset [[comment("(was list)")]];
     else
         FileOffset none;
 };
 
-struct GroupSlots {
-    SlotRef<0> slot0 [[comment("Read by every shell init")]];
-    SlotRef<1> slot1 [[comment("Kind 100: Tonfa style % 3 == 1; kind 502: owner +0xDB0 == 1")]];
-    SlotRef<2> slot2 [[comment("Kind 100: Tonfa style % 3 == 2; kind 502: owner +0xDB0 == 2")]];
-    SlotRef<3> slot3 [[comment("Unread (copy of slot0)")]];
-    SlotRef<4> slot4 [[comment("Unread")]];
-    SlotRef<5> slot5 [[comment("Unread")]];
-    SlotRef<6> slot6 [[comment("Unread")]];
-    SlotRef<7> slot7 [[comment("Unread (empty list in kind 442 group 17)")]];
+// Hit volume group: 8 hit volume list slots, picked by attacks[].volume_group; the slot is the owner's mode for Tonfa (100) / TowerGimmick02 (502) (was GroupSlots)
+struct HitVolumeGroup {
+    SlotRef<0> default_volumes [[comment("(was slot0) Read by every shell init; Tonfa (100): mode 0 (Short); TowerGimmick02 (502): owner +0xDB0 == 0")]];
+    SlotRef<1> mode1_volumes [[comment("(was slot1) Tonfa (100): mode 1 (never set by the game); TowerGimmick02 (502): owner +0xDB0 == 1; Switch Axe F / Magnet Spike (106 / 107 / 120 / 121): Short reach")]];
+    SlotRef<2> mode2_volumes [[comment("(was slot2) Tonfa (100): mode 2 (Long); TowerGimmick02 (502): owner +0xDB0 == 2; Switch Axe F / Magnet Spike (106 / 107 / 120 / 121): Very Short reach")]];
+    SlotRef<3> long_reach_volumes [[comment("(was unk0C, slot3) Switch Axe F / Magnet Spike (106 / 107 / 120 / 121): Long reach (shell_k120_sdt_params_get 0x11323160 / shell_k121_sdt_params_get 0x101E8820); other owners: unread (copy of default_volumes)")]];
+    SlotRef<4> very_long_reach_volumes [[comment("(was unk10, slot4) Switch Axe F / Magnet Spike (106 / 107 / 120 / 121): Very Long reach (same readers); other owners: unread")]];
+    SlotRef<5> unk14 [[comment("(was slot5) Unread: the reach index stops at 4 (sigil_reach_shift 0x10899390), Tonfa mode < 3, TowerGimmick02 slot = owner +0xDB0; no other variable slot index found")]];
+    SlotRef<6> unk18 [[comment("(was slot6) Unread (see unk14)")]];
+    SlotRef<7> unk1C [[comment("(was slot7) Unread (see unk14; empty list in GasurabazuraZenith (442) group 17)")]];
 };

@@ -2,7 +2,7 @@
 
 #include <std/core.pat>
 #include <std/mem.pat>
-#include <mhfgao/utils/core.pat>
+#include <mhfgao/utils/read_helpers.pat>
 
 struct CStr {
     char s[while(std::mem::read_unsigned($, 1) != 0)];
@@ -22,13 +22,4 @@ fn fmt_str(ref Str x) {
     if (std::core::has_member(x, "s"))
         return x.s.s;
     return "";
-};
-
-struct StrList {
-    Str e[while(rd32($) != 0)];
-    u32 end;
-};
-
-struct Strs<auto N> {
-    Str e[N];
 };

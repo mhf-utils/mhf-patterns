@@ -19,7 +19,7 @@ struct GatherStarItem {
 };
 
 struct GatherStarItems {
-    GatherStarItem entries[4];
+    GatherStarItem overrides[4] [[comment("First roll [0] or [1] (1 in an area of type 1), second roll [2] or [3] (was entries)")]];
 };
 
 GatherStarItems gatherStarItems0[999] @ header.ptrs.gatherStarItems0 [[name("Gather Star Items 0")]];

@@ -20,15 +20,15 @@
 // =======================
 
 struct EquipShopEntry<auto Kind> {
-    u16 id;
+    u16 equipId [[comment("(was id)")]];
 } [[format("equipShopEntryName")]];
 
 fn equipShopEntryName(ref auto e) {
-    return getEquipKindName(e.Kind, e.id);
+    return getEquipKindName(e.Kind, e.equipId);
 };
 
 struct EquipShopList<auto Kind> {
-    EquipShopEntry<Kind> items[while(std::mem::read_unsigned($, 2) != 0)];
+    EquipShopEntry<Kind> equipment[while(std::mem::read_unsigned($, 2) != 0)] [[comment("(was items)")]];
     u16 end;
 };
 

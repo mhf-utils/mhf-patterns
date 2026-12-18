@@ -12,7 +12,7 @@
 // A spot's value v gives the event base + [0x11615510][v] (v 0 / 1: no event,
 // v 2-10: + 0-8), requested on every NSO object and set in the event bits:
 // CEventMap40_Init at start, CEventMap40_SpotTimerMain when a spot's respawn
-// timer (0x1518 frames, started by FUN_11385970 on events 9, 0x27, 0x59, 0x81,
+// timer (0x1518 frames, started by map_event_map40_event_apply on events 9, 0x27, 0x59, 0x81,
 // 0x8B) runs out, CEventMap40_GetLayoutValue for one spot.
 // =======================
 

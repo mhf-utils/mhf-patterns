@@ -18,7 +18,7 @@
 struct TowerJewelMaterial {
     u16 item                    [[format("getItemName")]];
     u16 quantity;
-    u32 unk04 [[comment("No reader of the value: copied with the recipe (FUN_105A8A70); 0 on the 3 files")]];
+    u32 unk04 [[comment("No reader of the value: copied with the recipe (tower_upgrade_options_build); 0 on the 3 files")]];
 };
 
 struct TowerJewelRecipe {
@@ -54,7 +54,7 @@ struct ptTowerUpgradeCostTable {
     TowerUpgradeCostTable *table : u32 [[inline]];
 };
 
-ptTowerUpgradeCostTable towerUpgradeCosts[std::mem::read_unsigned(header.ptrs.extraCounters + 0xC, 2)]
+ptTowerUpgradeCostTable towerUpgradeCosts[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts + 0xC, 2)]
     @ header.ptrs.towerUpgradeCosts
     [[name("Tower Weapon Upgrade Costs")]];
 
@@ -63,9 +63,20 @@ ptTowerUpgradeCostTable towerUpgradeCosts[std::mem::read_unsigned(header.ptrs.ex
 // level of that skill (20 (id, level) pairs: per player in quests, save
 // +0x23A3C in town; only in the quests quest_tower_skills_apply accepts) and caps it
 // at maxLevel; the skill's code reads the rate (floats) or the value (s32) at
-// that level. Read so far: 1 Attack value (CalculatePlayerBonuses), 2 Defense
-// value (FUN_10A858A0), 6 Flame Protection rate (FUN_111BCAB0), 10 技巧術
-// level (tower_gimmick_try_use), 19 Guardian Offense value.
+// that level. quest_tower_skills_apply is true for the Tower quests 0x54E3,
+// 0x54F2-0x54F8, Arrogant Duremudira and Road quests (variant2 bit 7).
+// Readers (tower.md 4.2): 1 CalculatePlayerBonuses, 2
+// tower_defense_bonus_apply, 5 player_entity_tick_hp_regen, 6
+// tower_skill_flame_protection_apply, 6-9 tower_protection_damage_scale, 10
+// tower_gimmick_try_use, 11 road_gm_shop_item_price, 13
+// on_hit_effects_dispatch / destroyer_rate, 18 em132_shell23_poison_dot_i,
+// 19 CalculatePlayerBonuses, 20 pl_vital_calc_sp, 21 shell_k520 /
+// shell_hit_test_all_entities, 22 player_dmg_a8_tower_bind_struggle_update,
+// 23-27 and 34 (added to 23-27) CalculateMultiRankBonus, 28
+// quest_gm_score_base_get; Road only: 29 road_settle_floor_score, 30
+// road_quest_session_init, 31 / 32 CalculatePlayerBonuses (32 also
+// weapon_total_affinity_percent), 33 road_roll_floor_monster_choices, 35
+// road_area_clear_bonus_points. 16 Treasure and 17 激遭 have no reader.
 fn towerSkillName(u32 i) {
     match (i) {
         (0): return "None";
@@ -121,11 +132,14 @@ TowerSkill towerSkills[36] @ header.ptrs.towerSkills [[name("Tower Skills")]];
 // pointer): the "効果ＵＰ" support effects of pTowerSupportTexts. A row is
 // for one tower skill id (kind) and adds to its tower skill value (header
 // 0x928) at the support level (1-5) held in a SkillWork byte: kind 1 Attack
-// (+0x708, CalculatePlayerBonuses), 2 Defense (+0x709, FUN_10A858A0), 12
-// 砲撃手 (+0x70A, FUN_111C5370, FUN_111C6390), 13 破壊王 (+0x70C,
-// FUN_111BCDC0), 6 Flame Protection (+0x70D, rate, FUN_111BCAB0,
-// FUN_111BC4F0), 7, 8 and 9 (the other protections, +0x70D, FUN_111BC4F0), 14
-// Care (+0x70B, copied by FUN_10A4C5F0 to the word read by FUN_109F5680):
+// (+0x708, CalculatePlayerBonuses), 2 Defense (+0x709,
+// tower_defense_bonus_apply), 12 砲撃手 (+0x70A, tower_artillery_bonus_get,
+// tower_skill_artillery_shell_apply), 13 破壊王 (+0x70C,
+// tower_skill_destroyer_rate_get), 6 Flame Protection (+0x70D, rate,
+// tower_skill_flame_protection_apply, tower_protection_damage_scale), 7, 8
+// and 9 (the other protections, +0x70D, tower_protection_damage_scale), 14
+// Care (+0x70B, copied by player_cat3_tower_downed_wait_update to the word
+// read by player_act0_d2_tower_rescued_revive_update):
 // value x 0.01 or rate. The support levels come from header 0xA50 (below).
 struct TowerSupportBonus {
     s32 kind                    [[format("towerSkillName")]];

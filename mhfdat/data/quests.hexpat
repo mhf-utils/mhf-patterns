@@ -43,7 +43,7 @@ struct HRQuests {
 	QuestList *sixStars   : ptr [[name("HR6")]];
 };
 
-HRQuests normalQuests @ header.ptrs.questList [[name("HR")]];
+HRQuests normalQuests @ header.ptrs.hrStarQuestLists [[name("HR")]];
 
 // G1 to G10: quest_menu_dispatcher cases 0x29 to 0x32 read header 0x6C8 to
 // 0x6E0, then 0x740 to 0x748; each points to a u32 holding the list's address
@@ -227,7 +227,7 @@ LargeMonsterQuestTab largeMonsterQuestTabs[importantNums.numLargeMonsterQuestTab
 // quest counter search. quest_search_monster_list_build copies the ids that
 // pass, in file order, into quest counter work +0x4A7C; selection 0 is "Not
 // Specified" (pQuestCounterTextGroups[1][0xA6]), the others print
-// pMonsterNames[id] (FUN_1038C660). With a monster type selected (work +0x4A54;
+// pMonsterNames[id] (cLBQUEST_search_menu_disp). With a monster type selected (work +0x4A54;
 // 10 means type 0) only monsters whose mhfemd pSpecies speciesClass is that type
 // are kept (Gore Magala 0xA2 counts as type 0). Work +0x7A9F is the G rank
 // counter flag (counter mode 0xE, NPC 0xF3, or a G My Mission).

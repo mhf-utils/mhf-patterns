@@ -5,6 +5,10 @@
 	what each material gives the Halk. Feeding n of a food adds row x n to
 	each of the 9 point counters (capped at 100) and to the fullness (0-100).
 	The tier is the feed menu tab.
+	lb_hawk_param_att_up (0x10482C60) applies a food: the first element
+	counter (none, fire, water, ice, thunder, dragon) or status counter
+	(poison, para, sleep) that reaches 100 wins and the others of its group
+	go to 0 (halk.md 2).
 */
 
 #include <std/core.pat>

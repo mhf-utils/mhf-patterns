@@ -107,10 +107,11 @@ struct AngleChannel {
 };
 
 // =======================
-// Weapon effects
+// Gear sprites: the sprite effects of worn weapons and armor,
+// picked by a weapon's visualEffects or an armor piece's Effect_ID
 // =======================
 
-enum EffectSetKind : u8 {
+enum GearPiece : u8 {
     None   = 0,
     Weapon = 1,
     Head   = 2,
@@ -120,17 +121,17 @@ enum EffectSetKind : u8 {
     Legs   = 6
 };
 
-struct WeaponEffectSet {
-    EffectSetKind kind;
+struct GearSpriteSet {
+    GearPiece piece        [[comment("The gear this set is for; must match the piece that uses it (weapon_effect_set_data, armor_apply_effect_id_all_pieces). None: no sprites")]];
     padding[1];
-    u16 effects[8];
+    u16 spriteRows[8]      [[comment("Rows of gearSprites (header 0x284) shown together; 0 ends the list. Evolution weapons show fewer at low levels")]];
 };
 
-WeaponEffectSet weaponEffectSets[(nextTable(header.ptrs.weaponEffectSets) - header.ptrs.weaponEffectSets) / 0x12]
-    @ header.ptrs.weaponEffectSets
-    [[name("Weapon Effect Sets")]];
+GearSpriteSet gearSpriteSets[(nextTable(header.ptrs.gearSpriteSets) - header.ptrs.gearSpriteSets) / 0x12]
+    @ header.ptrs.gearSpriteSets
+    [[name("Gear Sprite Sets"), comment("Row = a melee weapon's visualEffects (+0x24), a ranged weapon's (+0x10) or an armor piece's Effect_ID (+0x26). Weapon readers: weapon_effect_init (0x10BAF850), weapon_effect_refresh, weapon_effect_init_from_equip, weapon_effect_init_preview; when Weapon_g_class_check(0) passes they take get_tower_g50_visual_effect instead (forge_transmog.md)")]];
 
-struct WeaponEffect {
+struct GearSprite {
     float  offset[3];
     EffectTrigger trigger;
     u8     bone;
@@ -183,12 +184,12 @@ struct WeaponEffect {
     padding[5];
 };
 
-WeaponEffect weaponEffects[(nextTable(header.ptrs.weaponEffects) - header.ptrs.weaponEffects) / 0x80]
-    @ header.ptrs.weaponEffects
-    [[name("Weapon Effects")]];
+GearSprite gearSprites[(nextTable(header.ptrs.gearSprites) - header.ptrs.gearSprites) / 0x80]
+    @ header.ptrs.gearSprites
+    [[name("Gear Sprites"), comment("One animated sprite (glow, spark, aura) on worn gear, run by equip_effect_update")]];
 
 // =======================
-// Model effects
+// Gear mesh effects: animated sub meshes of worn models (was Model effects)
 // =======================
 
 enum EffectPart : u16 {
@@ -207,29 +208,32 @@ enum EffectWearer : u16 {
     Partnyaa = 2
 };
 
-struct ModelEffectSet {
+// (was ModelEffectSet)
+struct GearMeshEffectSet {
     EffectPart   part;
     u16          weaponClass [[format("className"), comment("Weapon part: compared with PlayerWork +3 (equip_model_effect_init)")]];
     EffectWearer wearer;
     u16          modelId;
-    u16          effects[8];
+    u16          meshEffectRows[8] [[comment("Rows of gearMeshEffects (header 0x298) (was effects)")]];
 };
 
-struct ModelEffectSets {
-    ModelEffectSet unused;
-    ModelEffectSet sets[while(std::mem::read_unsigned($, 2) != 0)];
-    ModelEffectSet end;
+// (was ModelEffectSets)
+struct GearMeshEffectSetList {
+    GearMeshEffectSet unused;
+    GearMeshEffectSet meshEffectSets[while(std::mem::read_unsigned($, 2) != 0)] [[comment("(was sets)")]];
+    GearMeshEffectSet end;
 };
 
-ModelEffectSets modelEffectSets @ header.ptrs.modelEffectSets [[name("Model Effect Sets")]];
+GearMeshEffectSetList gearMeshEffectSets @ header.ptrs.gearMeshEffectSets [[name("Gear Mesh Effect Sets"), comment("Picked by worn part, weapon class, wearer and model id (equip_model_effect_init, equip_model_effect_set_data_quest) (was modelEffectSets)")]];
 
-struct ModelAngleChannel {
+// (was ModelAngleChannel)
+struct MeshAngleChannel {
     AngleChannel channel;
     float speedMul;
 };
 
 // Only the Z channel's accel byte is read
-struct ModelScaleChannel {
+struct MeshScaleChannel { // (was ModelScaleChannel)
     float start;
     float end;
     float speedMul;
@@ -240,7 +244,8 @@ struct ModelScaleChannel {
     padding[2];
 };
 
-struct ModelEffect {
+// One animated sub mesh (mesh / meshPart) of a worn model (was ModelEffect)
+struct GearMeshEffect {
     float  offset[3];
     EffectTrigger trigger;
     u8     mesh;
@@ -252,12 +257,12 @@ struct ModelEffect {
     u8     accelRotationY;
     u8     accelRotationZ;
     padding[1];
-    ModelAngleChannel rotationX;
-    ModelAngleChannel rotationY;
-    ModelAngleChannel rotationZ;
-    ModelScaleChannel scaleX;
-    ModelScaleChannel scaleY;
-    ModelScaleChannel scaleZ;
+    MeshAngleChannel rotationX;
+    MeshAngleChannel rotationY;
+    MeshAngleChannel rotationZ;
+    MeshScaleChannel scaleX;
+    MeshScaleChannel scaleY;
+    MeshScaleChannel scaleZ;
     u8     renderMode;
     u8     unk79[3] [[comment("No reader; values 0 x2784, 1 x6")]];
     u8     colorStart[3];
@@ -288,9 +293,9 @@ struct ModelEffect {
     padding[6];
 };
 
-ModelEffect modelEffects[(nextTable(header.ptrs.modelEffects) - header.ptrs.modelEffects) / 0xB4]
-    @ header.ptrs.modelEffects
-    [[name("Model Effects")]];
+GearMeshEffect gearMeshEffects[(nextTable(header.ptrs.gearMeshEffects) - header.ptrs.gearMeshEffects) / 0xB4]
+    @ header.ptrs.gearMeshEffects
+    [[name("Gear Mesh Effects"), comment("Run by model_effect_update (was modelEffects)")]];
 
 /**
 	Equipment model effects (headers 0xADC / 0xAD8): 10 lists of {model id,
@@ -302,40 +307,43 @@ ModelEffect modelEffects[(nextTable(header.ptrs.modelEffects) - header.ptrs.mode
 	model (+0x396). An effect row of 0xAD8 holds 4
 	{effect, param}; effect indexes DLL table 0x118DEA08 (0x14-byte rows; above
 	0x70 ends the row) whose kind picks a handler of 0x118DF2DC. 110 rows on
-	the EN / JP files (the highest index used is 109).
+	the EN / JP files (the highest index used is 109). 0x118DEA08 is
+	g_equip_bone_chain_records and 0x118DF2DC g_equip_bone_chain_swing_updaters
+	(tools/globals_re): these are bone chains (swinging parts), so the types
+	are named Model Bone Chain / Bone Chain (were EquipModelEffect*).
 */
 
-struct EquipModelEffectKey {
+struct ModelBoneChainKey { // (was EquipModelEffectKey)
     u16 model;
-    u16 effectRow;
+    u16 boneChainSet [[comment("Row of boneChainSets (header 0xAD8) (was effectRow)")]];
 };
 
-struct EquipModelEffectList {
+struct ModelBoneChainList { // (was EquipModelEffectList)
     u32 count;
-    EquipModelEffectKey *keys[count] : u32;
+    ModelBoneChainKey *keys[count] : u32;
 };
 
-struct EquipModelEffectLists {
-    EquipModelEffectList hairMale;
-    EquipModelEffectList hairFemale;
-    EquipModelEffectList headMale;
-    EquipModelEffectList headFemale;
-    EquipModelEffectList bodyMale;
-    EquipModelEffectList bodyFemale;
-    EquipModelEffectList waistMale;
-    EquipModelEffectList waistFemale;
-    EquipModelEffectList weapon;
-    EquipModelEffectList partnyaaHead;
+struct ModelBoneChainLists { // (was EquipModelEffectLists)
+    ModelBoneChainList hairMale;
+    ModelBoneChainList hairFemale;
+    ModelBoneChainList headMale;
+    ModelBoneChainList headFemale;
+    ModelBoneChainList bodyMale;
+    ModelBoneChainList bodyFemale;
+    ModelBoneChainList waistMale;
+    ModelBoneChainList waistFemale;
+    ModelBoneChainList weapon;
+    ModelBoneChainList partnyaaHead;
 };
 
-struct EquipModelEffect {
-    s16 effect;
+struct BoneChainRef { // (was EquipModelEffect)
+    s16 boneChain [[comment("Row of g_equip_bone_chain_records (DLL 0x118DEA08); above 0x70 ends the set (was effect)")]];
     u16 param;
 };
 
-struct EquipModelEffectRow {
-    EquipModelEffect effects[4];
+struct BoneChainSet { // (was EquipModelEffectRow)
+    BoneChainRef boneChains[4] [[comment("(was effects)")]];
 };
 
-EquipModelEffectLists equipModelEffectLists @ header.ptrs.equipModelEffectLists [[name("Equip Model Effect Lists")]];
-EquipModelEffectRow equipModelEffectRows[110] @ header.ptrs.equipModelEffectRows [[name("Equip Model Effect Rows")]];
+ModelBoneChainLists modelBoneChainLists @ header.ptrs.modelBoneChainLists [[name("Model Bone Chain Lists"), comment("(was equipModelEffectLists)")]];
+BoneChainSet boneChainSets[110] @ header.ptrs.boneChainSets [[name("Bone Chain Sets"), comment("(was equipModelEffectRows)")]];

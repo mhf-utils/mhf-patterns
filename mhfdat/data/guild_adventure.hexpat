@@ -25,11 +25,11 @@ struct GuildAdventureText {
 struct GuildAdventureDestination {
     GuildAdventureText name;
     GuildAdventureText description;
-    u16 cost;
+    u16 cost [[comment("Sent in the request (0x113: 2nd u32, 0x1A5: 3rd u32), then subtracted from the save counter at ctx +0x21327 + 0x199F (diva_defense/protocol.md, 0x113 / 0x1A5)")]];
     u16 rewards[3] [[comment("guildAdventureRewards row by rank band")]];
     u16 minHr;
     ItemId requiredItem [[comment("0: none")]];
-    u16 thresholds[4];
+    u16 thresholds[4] [[comment("The Special Clan Hall request (0x1A5, stage GuildHallDivaEvent) sends the highest one as its charge, so that result is always the best grade (diva_defense/protocol.md)")]];
 };
 
 GuildAdventureDestination guildAdventureDestinations[while(std::mem::read_unsigned($, 4) != 0)] @ header.ptrs.guildAdventureDestinations [[name("Guild Adventure Destinations")]];

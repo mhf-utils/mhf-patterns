@@ -27,7 +27,7 @@ struct PublicBarHrReq {
     u16 minRank;
     padding[2];
     u16 hrReqId [[comment("Lookup key of the chosen HR Req; an unknown id gets the row after the counted ones")]];
-    u8 listMask [[comment("FUN_1155C8E0 / FUN_1155C980 list the row when (listMask & mask) != 0: mask 1 from FUN_103F9610, FUN_103F9770, FUN_103FC950; mask 2 from FUN_103FA120, rank_list_draw_premium_room_detail")]];
+    u8 listMask [[comment("public_bar_count_listed_rows / public_bar_listed_row_get list the row when (listMask & mask) != 0: mask 1 from lbe_set_condition_work, lbes_set_condition, lbe_put_condition; mask 2 from lbec_set_searchStatus, rank_list_draw_premium_room_detail")]];
     padding[3];
 };
 
@@ -43,10 +43,10 @@ enum PublicBarTargetRequirement : u8 {
     None = 0,
     MinHr = 1, // HR >= minHr
     MinHr2AndSaveCount = 2, // FUN_10BADFE0(minHrOrMonster) = 0 (the monster's two save counters not both 0) and HR >= minHr2
-    EventFlag = 3, // FUN_10BA2DC0(0xC4)
+    EventFlag = 3, // gEventFlagCk(0xC4)
     Mode = 4, // off_10474978 +0xCF79 is 1 or 2
-    EventFlag5 = 5, // FUN_10BA2DC0(0x122)
-    EventFlagAndSaveCount = 6 // FUN_10BA2DC0(0x122) and FUN_10BADFE0(minHrOrMonster) = 0
+    EventFlag5 = 5, // gEventFlagCk(0x122)
+    EventFlagAndSaveCount = 6 // gEventFlagCk(0x122) and FUN_10BADFE0(minHrOrMonster) = 0
 };
 
 struct PublicBarTarget {

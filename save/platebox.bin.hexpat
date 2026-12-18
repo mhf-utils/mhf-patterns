@@ -4,4 +4,4 @@
 #include <std/mem.pat>
 #include <save/plate.hexpat>
 
-BoxSlot platebox[std::mem::size() / 16 > 300 ? 300 : std::mem::size() / 16] @ 0x00;
+SigilSlot platebox[std::mem::size() / 16 > 300 ? 300 : std::mem::size() / 16] @ 0x00;

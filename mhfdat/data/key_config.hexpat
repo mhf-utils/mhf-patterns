@@ -20,7 +20,12 @@
 //   >= 0x1C = none; keyconfig_pad_slot_action_map_build,
 //   keyconfig_group_bindings_from_slots).
 // - 0x704: 5 pad presets (index = ini pattern, keyconfig_pad_preset_apply),
-//   2 {u32 buttons, u32 buttons2} per action.
+//   2 {u32 buttons, u32 buttons that must be held} per action. Preset 0 is the
+//   Classic type (attacks on the right stick), preset 1 the Portable type
+//   (attacks on the face buttons); magnet_spike.md reads keyconfig_parse_buffer
+//   as taking preset 1 when the gamepad operate_type is 3, else preset 0.
+//   The bits are logical PlayStation buttons (keyconfig_pad_preset_apply maps
+//   the ASSIGN_* names to them, DLL 0x11888010).
 // - 0x710: 5 mouse assign sets by operate type, s32[8] = the action (index into
 //   the 50 action names at DLL 0x11889C30) of MOVE / LB / RB / CB / WU / WD /
 //   CBWU / CBWD (keyconfig_operate_type_load_mouse_assign).
@@ -28,7 +33,11 @@
 //   config edit mode is 6 (keyconfig_char_key_poll), 0-terminated.
 // key: a DirectInput scan code (17 = DIK_W) or a mouse bit (0x40, 0x80, 0x100,
 // 0x10, 0x20, 0x1000, 0x2000); subKey: 29 DIK_LCONTROL / 42 DIK_LSHIFT, else 0.
-// The 21 group names (input contexts) are not known.
+// Key id = the action counts of the earlier groups + action index
+// (natural_input_bindings_init; one 0x2C4 binding block per id at 0x1DBBB440,
+// 348 ids). The groups follow mhfpac pKeyConfigCategoryRows: group 13 (12
+// actions, ids 0xDB-0xE6) is "Magnet Spike 1", group 14 (6, 0xE7-0xEC)
+// "Magnet Spike 2" (magnet_spike.md); the other group names are not mapped.
 // =======================
 
 struct KeyBinding {
@@ -49,9 +58,28 @@ struct PadSlotAction {
     u16 slot2;
 };
 
+bitfield PadButtonBits {
+    square     : 1;
+    triangle   : 1;
+    cross      : 1;
+    circle     : 1;
+    l1         : 1;
+    r1         : 1;
+    l2         : 1;
+    r2         : 1;
+    l3         : 1;
+    r3         : 1;
+    select     : 1;
+    start      : 1;
+    unused     : 8;
+    dpad       : 4 [[comment("0x100000-0x800000, one bit per direction (order not documented)")]];
+    leftStick  : 4 [[comment("0x1000000-0x8000000, one bit per direction")]];
+    rightStick : 4 [[comment("0x10000000-0x80000000, one bit per direction")]];
+};
+
 struct PadButtons {
-    u32 buttons;
-    u32 buttons2;
+    PadButtonBits buttons;
+    PadButtonBits buttons2 [[comment("Buttons that must be held")]];
 };
 
 struct PadPresetAction {

@@ -29,6 +29,8 @@ bitfield WeaponClassBits {
     unused         : 2;
 };
 
+// PartnerSaveData (0x228), typed in Ghidra on 2026-12-16
+// (legend_rasta_partner.md "Memory layouts")
 struct PartnerData {
     u8  voice;
     Gender gender;
@@ -38,7 +40,7 @@ struct PartnerData {
     char name[0x12];
     u8  inner;
     u8  personality;
-    u16 equippedBoxIndex[6];
+    u16 equippedBoxIndex[6] [[comment("[0] weapon, [1] type 0, [2..5] types 2..5 (partner_equip_select_box_slot)")]];
     EquipSlot legs;
     EquipSlot unusedSlot;
     EquipSlot head;
@@ -52,20 +54,20 @@ struct PartnerData {
     u16 unk9C;
     u16 unk9E;
     u8  unkA0[0x0E];
-    u16 gauge;
+    u16 gauge [[comment("Bond gauge, 0..250; tiers at 50 / 200 (partner_gauge_add)")]];
     u16 skills[16];
     u8  learnedSkillBits[0x80];
-    u32 exp;
-    u32 weaponClassExp[14];
+    u32 exp [[comment("Rank points, capped at 99999999 (partner_exp_add)")]];
+    u32 weaponClassExp[14] [[comment("By WeaponClass: low 31 bits only, bit 31 is kept (partner_weapon_class_exp_add)")]];
     u8  unk18C[8];
     PartnerState state;
     u8  unk195;
     u8  itemSetNormal;
-    u8  unk197;
-    WeaponClassBits weaponClasses;
-    WeaponClassBits weaponClasses2;
-    WeaponClassBits masteredClasses;
-    u16 level;
+    u8  roomPose [[comment("Was unk197: partner_room_pose_place writes it")]];
+    WeaponClassBits weaponClasses [[comment("Equippable classes (forge / equip box filters)")]];
+    WeaponClassBits unlockedClasses [[comment("Was weaponClasses2: classes that gain rank (quest_result_partner_weapon_rank_update)")]];
+    WeaponClassBits masteredClasses [[comment("Class level is 999 when set")]];
+    u16 level [[comment("The rank: partner_get_level of exp")]];
     u16 unk1A0[3];
     u8  itemSetUrgent;
     u8  learnedExtraSkillBits[0x10];

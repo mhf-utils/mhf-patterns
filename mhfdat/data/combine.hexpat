@@ -44,7 +44,7 @@ struct CombineRecord {
     u16 result                  [[format("getItemName")]];
     s8  baseSuccessRate         [[format("combineBaseRate"), comment("Read signed (item_combination_success_rate_local_player)")]];
     u8  quantityTable;
-    u8  recipeNo                [[comment("Unique over both tables: bit of the known-recipe flags at save +0x1F61B; FUN_108d4d20 finds a record by it")]];
+    u8  recipeNo                [[comment("Unique over both tables: bit of the known-recipe flags at save +0x1F61B; combine_recipe_find_by_no (0x108D4D20) finds a record by it")]];
     CombineFlags flags;
 };
 

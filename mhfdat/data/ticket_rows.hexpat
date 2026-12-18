@@ -14,6 +14,6 @@ struct TicketRow {
     u32 unk04 [[comment("0 on the 3 files")]];
 };
 
-TicketRow header340Row @ header.ptrs.hd_dll_af5c3c [[name("Header 0x340 Row")]];
-TicketRow header344Row @ header.ptrs.hd_dll_af5c42 [[name("Header 0x344 Row")]];
-TicketRow header348Row @ header.ptrs.hd_dll_af5c48 [[name("Header 0x348 Row")]];
+TicketRow header340Row @ header.ptrs.unreadHlTicketRow [[name("Header 0x340 Row")]];
+TicketRow header344Row @ header.ptrs.unreadExTicketRow [[name("Header 0x344 Row")]];
+TicketRow header348Row @ header.ptrs.unreadCaTicketRow [[name("Header 0x348 Row")]];

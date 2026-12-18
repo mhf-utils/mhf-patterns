@@ -16,8 +16,15 @@
 
 fn playerUniqueParamName(u32 i) {
     match (i) {
-        (0 ... 3 | 0x89): return "Charge gauge HUD";
-        (0x04 | 0x8D | 0xAA): return "Attack power recalc";
+        (0 ... 1 | 0x89): return "Charge gauge HUD";
+        (0x02): return "Charge gauge HUD, LBG perfect timing window";   // bowgun.md: ints [0], [1] (we01CheckPerfectShot / Reload)
+        (0x03): return "Charge gauge HUD, HBG perfect timing window";
+        (0x04): return "Attack power recalc, Bow Arc Shot level";       // bow.md: ints [0] / [1] (tech tier 4)
+        (0x8D | 0xAA): return "Attack power recalc";
+        (0x14): return "HR party bonus rate";                           // rank_points.md: ints [1] (+0x14) = +50
+        (0x1E): return "SnS Tech Boost sigil";                          // sword_and_shield.md: ints [1] (+0x14) untargetable bonus
+        (0x3C): return "SnS Vacuum Slash sigil";                        // sword_and_shield.md: ints [3] = sigil shell frame
+        (0xAC): return "Great Sword Extreme gauge";                     // great_sword.md: ints [0] (+0x10) = gauge cap
         (0x05): return "Recovery after an action";
         (0x07): return "Weapon action frame bonuses";
         (0x0A): return "Monster target selection";

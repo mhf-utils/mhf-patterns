@@ -50,7 +50,7 @@ PlayerSoundBank playerSoundBanks[header.ptrs.playerSoundBankCount + 0x12]
 
 /**
 	Sound distance (headers 0x548, 0x540, 0x544): se_req_3D (and
-	apply_sound_shake_effect) takes a sound type row from 0x548 (0x53 for one
+	apply_sound_shake_effect) takes a 3D sound profile row (sound3DProfiles) from 0x548 (0x53 for one
 	raid side, remapped by 0x119DEFD8 in the maze tower), hears the sound up to
 	maxDistance, at full level within fullDistance, and between them reads the
 	level from a 17-step curve of 0x540 (s8, 127 = full), lerped by distance.
@@ -60,12 +60,12 @@ PlayerSoundBank playerSoundBanks[header.ptrs.playerSoundBankCount + 0x12]
 
 #include <mhfdat/data/equipment_counts.hexpat>
 
-struct SoundType {
+struct Sound3DProfile {
     float fullDistance [[comment("closer than it: curve step 0 and no pan")]];
     float maxDistance [[comment("not played past it")]];
     u16 curve [[comment("row of soundVolumeCurves (check_player_movement_mode != 1)")]];
     u16 curveAlt [[comment("row used when check_player_movement_mode == 1 (in a raid zone: when FUN_108D03F0 is 0)")]];
-    u32 soundIdOffset [[comment("added to the requested sound id; also read by fixed rows: [0] FUN_112D08A0 / FUN_112D0A20 / FUN_112D2890 / FUN_11376E90, [1] em_atk15_thunder, [9] em106_set_bind, [15] FUN_112BEF20, any row FUN_114DCED0 / em132_frame_helper_b / em139_effect_move / em140_effect_proj_snd")]];
+    u32 soundIdOffset [[comment("added to the requested sound id; also read by fixed rows: [0] FUN_112D08A0 / shell_k73_call_shell / FUN_112D2890 / FUN_11376E90, [1] em_atk15_thunder, [9] em106_set_bind, [15] FUN_112BEF20, any row FUN_114DCED0 / em132_frame_helper_b / em139_effect_move / em140_effect_proj_snd")]];
     u16 curve2 [[comment("row of soundCurves2 when < numSoundCurves2 (unsigned compare), 0xFFFF = none")]];
     padding[2];
 };
@@ -78,13 +78,13 @@ struct SoundCurve2 {
     s32 values[17] [[comment("lerped by distance like the level; se_req_3D passes it to apply_sound_shake_effect as sound parameter +0x20 (flag 0x80)")]];
 };
 
-SoundType soundTypes[112] @ header.ptrs.soundTypes [[name("Sound Types")]];
+Sound3DProfile sound3DProfiles[112] @ header.ptrs.sound3DProfiles [[name("3D Sound Profiles"), comment("se_req_3D type argument = row: hearing distances, volume curves, sound id offset (was soundTypes, type SoundType)")]];
 SoundVolumeCurve soundVolumeCurves[139] @ header.ptrs.soundVolumeCurves [[name("Sound Volume Curves")]];
 SoundCurve2 soundCurves2[importantNums.numSoundCurves2] @ header.ptrs.soundCurves2 [[name("Sound Curves 2")]];
 
 /**
 	Weapon sound banks (header 0x724): the sound bank of each weapon model,
-	loaded as sound/o_we%04d.snd (Get_weapon_sndidx, FUN_10B482C0;
+	loaded as sound/o_we%04d.snd (Get_weapon_sndidx, weapon_sound_load_step;
 	mhfgao pWeaponSoundIds is the Partnyaa copy). 0xFFFF: the default bank of
 	the weapon class (DLL table 0x11A422A8). Read only for equipment types 6
 	(melee) and 7 (ranged). player_motion_weapon_sound_cases tests banks

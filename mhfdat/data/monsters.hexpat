@@ -56,7 +56,7 @@ struct CarvePoint {
     u16 carveCount;
     u16 reachPercent;
     padding[2];
-    u16 flags [[comment("0x8000 ends the list; 0x2 and 0x40 tested (FUN_1141b1c0, FUN_1141b340), skipped when EnemyWork +0xCB6 & flags; copied into the carve reward entry")]];
+    u16 flags [[comment("0x8000 ends the list; 0x2 and 0x40 tested (monster_carve_points_position_update, monster_carve_rewards_register), skipped when EnemyWork +0xCB6 & flags; copied into the carve reward entry")]];
     u8  bone [[comment("Bone index the offset starts from (FUN_10aaf750 -> 0x10848420); 0: the monster's position")]];
     padding[1];
     s16 offsetX;
@@ -167,7 +167,7 @@ MonsterIcon monsterIconIndices[MONSTER_NAME_COUNT]
 
 // Rescued Felyne Tower Medal counts (header 0x950): one row per value of the
 // Felyne2 (em134) EnemyWork +0xDC0 byte, which initialize_monster_entity copies
-// from the spawn block (+0x3C; the Tower spawn FUN_10AAA900 fills it, other
+// from the spawn block (+0x3C; the Tower spawn tower_monster_spawn fills it, other
 // spawns leave 0 = guide Felyne). em134_rescue_medal_count_roll returns
 // min + rand % (max - min + 1) (min when max <= min); em134 action 6 gives that
 // many item 0x2B9F. No bound in the code: 8 rows fill the gap to header 0x94C.
@@ -181,7 +181,7 @@ RescuedFelyneMedalCount rescuedFelyneMedalCounts[8] @ header.ptrs.rescuedFelyneM
 // Felyne2 mode roll (header 0x94C): em134_mode_roll draws 1-100 from the quest
 // LCG at gMazeTower +0x118 and returns 0 when outcome0Chance >= the roll, else
 // 1; em134_init stores it in EnemyWork +0xDC0, and when any Felyne2 (0x86) has
-// +0xDC0 set, em134_any_mode_set_ck makes FUN_10DDB6E0 set +0x53B to 1, which
+// +0xDC0 set, em134_any_mode_set_ck makes em134_act0_update set +0x53B to 1, which
 // changes its action states (+0x510). The roll cannot run on HD: em134_init is
 // only entry 134 (0x86) of the init table 0x118C3350; its branch for monster
 // != 0x86 or +0xDC0 != 0 rolls only when +0xDC0 is 0, so only for a monster

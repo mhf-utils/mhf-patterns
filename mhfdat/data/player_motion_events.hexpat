@@ -6,7 +6,7 @@
 // Player motion events (header 0x618): same layout and bank choice as the
 // player motion sounds (player_sounds.hexpat): header 0xA64 + 0x12 banks,
 // picked by motion id / 1000 (0 the common bank, 1 bank class + 1, 2 bank
-// 15 when FUN_113825C0 holds, 17 on stage 0x1D1, else 0; a hunter in a
+// 15 when gIsMazeTowerActive holds, 17 on stage 0x1D1, else 0; a hunter in a
 // monster motion uses bank 0x12 + its header 0xA60 row,
 // player_motion_event_bank_by_monster); a bank lists its motions sorted by
 // id (binary search,
@@ -22,15 +22,15 @@
 // 3 copies the entity yaw, 4 the yaw + 90 degrees, 5 nothing, others their
 // own callbacks).
 // With a Magnet Spike (entity +3 = 13) out of town, player_motion_events_run
-// also passes every event to FUN_103362E0 (bone, entity, effectId,
+// also passes every event to ms_motion_event_handle (bone, entity, effectId,
 // effectVariant, offset x / y / z as s16): effectId 0xFC5 with variant 3, 4,
 // 0x46 or 0x47 on bone 0xE or 0x12 moves the offset by the bone matrix and
-// calls FUN_10B43370(0xD) and FUN_1032B340(1).
+// calls player_se_req_weapon_bank_3d(0xD) and ms_flags_set(1).
 // =======================
 
 enum PlayerMotionEventType : u16 {
-    WeaponSfx = 0, // FUN_11413D70(sfxId + 2, sfxKind)
-    ObjectSpawn = 1, // FUN_114252B0: object of objectKind, objectParam, value / 100
+    WeaponSfx = 0, // weapon_sfx_effect_spawn(sfxId + 2, sfxKind)
+    ObjectSpawn = 1, // motion_event_object_spawn: object of objectKind, objectParam, value / 100
     EffectAtBone = 2, // effect at the bone position, sampled once
     EffectOnBone = 3, // effect tied to the bone (the bone goes in the descriptor)
     EffectFromBone = 4, // FUN_1099A970(0, ...)

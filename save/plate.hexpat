@@ -140,7 +140,9 @@ struct Sigil {
     s16 points[3];
 };
 
-struct BoxSlot {
+// A sigil and 4 bytes of padding, the 16-byte slot of both the plate box and
+// the plate my-sets (plate_myset_system.md; was BoxSlot, a box-only name)
+struct SigilSlot {
     Sigil sigil;
     padding[4];
 };

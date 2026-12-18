@@ -48,7 +48,7 @@ struct TalkCameraFixed {
 };
 
 // talk_camera_orbit_apply: the eye circles the target at distance and height,
-// its angle taken from the target (FUN_10855830), computed once per talk.
+// its angle taken from the target (math_yaw_toward_target_xz), computed once per talk.
 struct TalkCameraOrbit {
     StageId stage;
     u16 npc;
@@ -69,7 +69,7 @@ struct TalkCameraSide {
     float eyeB[3];
     float target[3];
     float fov;
-    s16 npcYawOffset [[comment("Degrees added to the NPC's yaw when it turns to the player (FUN_106AE4C0)")]];
+    s16 npcYawOffset [[comment("Degrees added to the NPC's yaw when it turns to the player (lb_pl_normal_act236_new_npc_talk)")]];
     padding[2];
 };
 

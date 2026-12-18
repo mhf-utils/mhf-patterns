@@ -32,7 +32,7 @@
 // bit 1 (index >= 6: base_points). Without bit 2, flags & 3 == 3 gives
 // index 1 when the quest roster holds this monster as variant 1, 8 or 9.
 // The points are (&base_points)[index].
-Monster roadMonsterPoints[std::mem::read_unsigned(header.ptrs.dataCounters + 8, 2)]
+Monster roadMonsterPoints[std::mem::read_unsigned(header.ptrs.roadTableCounts + 8, 2)]
     @ header.ptrs.Road_Monster_Point_Value_Pointer
     [[name("Road Monster Points")]];
 
@@ -55,7 +55,7 @@ struct RoadSkill {
     padding[2];
 } [[name(std::format("{} Lv{}", skill, level))]];
 
-RoadSkill roadSkills[std::mem::read_unsigned(header.ptrs.extraCounters + 8, 2)]
+RoadSkill roadSkills[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts + 8, 2)]
     @ header.ptrs.roadSkills
     [[name("Road Skills")]];
 
@@ -65,7 +65,7 @@ RoadSkill roadSkills[std::mem::read_unsigned(header.ptrs.extraCounters + 8, 2)]
 // work +0x3354, 64 skills) is added to game work +0x3350 into the result, then
 // the levels are cleared. Same row layout as roadSkills; 77 rows on ZZ (66 in
 // 0x930), the same cost for the skill levels both tables hold.
-RoadSkill roadSkillsResultCosts[std::mem::read_unsigned(header.ptrs.extraCounters + 0x0A, 2)]
+RoadSkill roadSkillsResultCosts[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts + 0x0A, 2)]
     @ header.ptrs.roadSkillsResultCosts
     [[name("Road Skills (Result Costs)")]];
 
@@ -109,8 +109,8 @@ struct SoloRoadMonsterScale {
     float pitfallTime [[comment("em_ana_loop_timer_set")]];
 };
 
-RoadMonsterScale roadMonsterScales[std::mem::read_unsigned(header.ptrs.dataCounters + 0x02, 2)] @ header.ptrs.roadMonsterScales [[name("Road Monster Scales"), comment("no HP field: em_hp_vital_set scales HP only in the solo Road quest 0x5C4C (0xB7C); its 0xB0C fallback is unreachable")]];
-SoloRoadMonsterScale soloRoadMonsterScales[std::mem::read_unsigned(header.ptrs.dataCounters + 0x0E, 2)] @ header.ptrs.soloRoadMonsterScales [[name("Solo Road Monster Scales")]];
+RoadMonsterScale roadMonsterScales[std::mem::read_unsigned(header.ptrs.roadTableCounts + 0x02, 2)] @ header.ptrs.roadMonsterScales [[name("Road Monster Scales"), comment("no HP field: em_hp_vital_set scales HP only in the solo Road quest 0x5C4C (0xB7C); its 0xB0C fallback is unreachable")]];
+SoloRoadMonsterScale soloRoadMonsterScales[std::mem::read_unsigned(header.ptrs.roadTableCounts + 0x0E, 2)] @ header.ptrs.soloRoadMonsterScales [[name("Solo Road Monster Scales")]];
 
 // Zenith monster scale on Road (header 0xB80: the solo Road quest 0x5C4C;
 // header 0xB24: any other Road quest), returned by
@@ -141,12 +141,12 @@ struct RoadRankStep {
     s32 pointsPerRank;
 };
 
-RoadRankStep roadRankCurve[std::mem::read_unsigned(header.ptrs.dataCounters + 6, 2) / 2] @ header.ptrs.roadRankCurve [[name("Road Rank Curve")]];
+RoadRankStep roadRankCurve[std::mem::read_unsigned(header.ptrs.roadTableCounts + 6, 2) / 2] @ header.ptrs.roadRankCurve [[name("Road Rank Curve")]];
 
 // Road suspended cameras (header 0xB28): the fixed camera of the local player
 // once road_points_suspended_ck is non zero on a variant2 & 0x80 quest (a
 // player ran out of revives: player_no_more_revives_enter sets 0x1E87FBEC to 1,
-// FUN_10A6B9C0 to 2, then player_structs_array_tick forces faint category 3
+// quest_player_works_setup to 2, then player_structs_array_tick forces faint category 3
 // action 0xE). road_suspended_camera_apply, called each frame by category 3
 // actions 0xE and 0xF, copies the row into active_camera_pos_* /
 // active_camera_target_* and sets camera_control_flags bit 0x20. The row index

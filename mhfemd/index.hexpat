@@ -33,11 +33,11 @@
 #endif
 
 #ifdef __DATA_ENTRIES
-#include <mhfemd/data/entries.hexpat>
+#include <mhfemd/data/prmsys.hexpat>
 #endif
 
 #ifdef __DATA_MISC
-#include <mhfemd/data/misc.hexpat>
+#include <mhfemd/data/quest_rewards_unk50.hexpat>
 #endif
 
 #ifdef __DATA_MONSTER_STATS

@@ -5,7 +5,8 @@
 
 // =======================
 // Diva Story gifts (header 0x7D0): the liking change of an item given to the
-// Diva (add_friendly_present). The item is looked up in the pairs; an item
+// Diva (add_friendly_present, 0x107BA020, which also tries Hunter Navi tab 6
+// task 4; called by divaStory_give_gift). The item is looked up in the pairs; an item
 // not listed takes the delta of the item 0 row. Liking (save +0x21327 +
 // 0x1A81) stays in 0-999; the reaction text is 9 (up), 10 (no change), 11
 // (down), 12 (999 reached) or 13 (0 reached). Important numbers + 0x2DE count

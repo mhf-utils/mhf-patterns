@@ -1,4 +1,4 @@
 #pragma once
 
-#include <mhfgao/utils/core.pat>
+#include <mhfgao/utils/read_helpers.pat>
 #include <mhfgao/utils/strings.pat>

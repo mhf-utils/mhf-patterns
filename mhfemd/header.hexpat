@@ -25,7 +25,7 @@ struct ptr_table {
 
     // + 0x30
     ptr pTonfaGaugeDamageRate   [[name("Tonfa Gauge Damage Rate Pointer")]];    // hd_dll_af97fd
-    ptr pHcValues               [[name("HC Values Pointer")]];
+    ptr pHcMults                [[name("HC Multipliers Pointer"), comment("EmMultRow attack / defense / HP / flinch multipliers, em_hc_row_* (mhfemd.md) (was pHcValues)")]];
     ptr pVariantMults           [[name("Variant Multipliers Pointer")]];        // hd_dll_af9803
     ptr pAiStatusPackRowCounts  [[name("AI Status Pack Row Counts Pointer")]];  // hd_dll_af9806
 
@@ -37,9 +37,9 @@ struct ptr_table {
 
     // + 0x50
     ptr unk50                   [[name("Unknown 0x50 Table Pointer")]];         // hd_dll_af987c
-    ptr pQuestResultGroups      [[name("Quest Result Groups Pointer")]];        // hd_dll_af987f
-    ptr pUlValues               [[name("UL Values Pointer")]];
-    ptr pChance5C               [[name("Chance 0x5C Pointer")]];                // hd_dll_af9885
+    ptr pHunterJewelGroups      [[name("Hunter Jewel Groups Pointer"), comment("hunter_gem_quest_points_calc (mhfemd.md) (was pQuestResultGroups)")]]; // hd_dll_af987f
+    ptr pUlMults                [[name("UL Multipliers Pointer"), comment("EmMultRow, em_has_ul_row / em_calc_*_mult (mhfemd.md) (was pUlValues)")]];
+    ptr pUlBonusItemChance      [[name("UL Bonus Item Chance Pointer"), comment("quest_reward_ul_bonus_item_chance_roll (mhfemd.md) (was pChance5C)")]]; // hd_dll_af9885
 };
 
 struct entry_counts {
@@ -60,9 +60,9 @@ struct entry_counts {
     u16 damageRateRowCount;
     u16 targetCamRowCount;
     u16 unk50RowCount;
-    u16 questResultGroupCount;
+    u16 hunterJewelGroupCount [[comment("Was questResultGroupCount")]];
     u16 ulRowCount;
-    u16 chance5CCount;
+    u16 ulBonusItemChanceCount [[comment("Was chance5CCount")]];
 };
 
 ptr_table header @ 0x0                      [[name("Top level pointer table")]];

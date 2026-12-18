@@ -32,6 +32,7 @@ struct LegendRastaNpcAct {
     u16 act  [[comment("0: Lb_pl_to_normal (Wii U Lb_pl_to_normal) and actType 0xEB")]];
 };
 
+// Read by LbSetNpcpl (legend_rasta_items.md 4).
 struct LegendRastaLoadout {
     u8  name                    [[comment("Index in mhfpac's Legend Rasta names")]];
     LegendRastaGender gender;
@@ -60,8 +61,8 @@ struct LegendRastaLoadout {
     u16 waistDecorations[3];
     u16 legsDecorations[3];
     LegendRastaHairColor hairColor;
-    u16 unk48[3] [[comment("No reader of the value: copied with the loadout to the NPC's player work; 0 on the 3 files")]];
-    u16 npcActFlags             [[comment("Copied to the per-NPC act table 0x1ED52F8A + NPC index x 0x30; bit 0 tested by FUN_106B5140")]];
+    u16 unk48[3] [[comment("No reader of the value: copied with the loadout to PlayerWork +0xCF8 / +0xCFA / +0xCFC (legend_rasta_items.md); 0 on the 3 files")]];
+    u16 npcActFlags             [[comment("Copied to the per-NPC act table 0x1ED52F8A + NPC index x 0x30; bit 0 tested by LbBasicMaster (0x106B5140)")]];
     LegendRastaNpcAct npcActs[8] [[comment("Copied to the per-NPC act table +0x2..+0x21; [0] used by LbPlChat, [2] by the contract / partner intro menus")]];
 };
 
@@ -69,6 +70,11 @@ LegendRastaLoadout legendRastaLoadouts[(header.ptrs.legendRastaGroups - header.p
     @ header.ptrs.legendRastaLoadouts
     [[name("Legend Rasta Loadouts")]];
 
+// lrasta_build_weapon_list (0x1044DDB0) builds the "Change Weapon" list from the
+// other rows of the current row's group: 5 entries (current included) at G Rank
+// 0, 7 for Graham (NPC 46), else 11, or 12 once Diva Story chapter 12 is cleared,
+// item 0x36EF is held or course right 8 is on (legend_rasta_items.md 4). The
+// contract slots of the save store the chosen loadout row.
 struct LegendRastaGroup {
     u16 npc;
     u16 loadouts[16]            [[comment("Loadout rows, 0 = none; [0] is the default (Get_G_RastaNo_Emid)")]];
@@ -82,7 +88,7 @@ struct RastaItemSet {
 };
 
 RastaItemSet rastaItemSets[while(std::mem::read_unsigned($ + 0x8, 2) != 0xFFFF)] @ header.ptrs.rastaItemSets [[name("Rasta Item Sets")]];
-RastaItemSet rastaItemSetsEnd @ addressof(rastaItemSets) + sizeof(rastaItemSets) [[name("Rasta Item Sets End"), comment("items[0] 0xFFFF ends the list (FUN_105BDEC0, FUN_10366400)")]];
+RastaItemSet rastaItemSetsEnd @ addressof(rastaItemSets) + sizeof(rastaItemSets) [[name("Rasta Item Sets End"), comment("items[0] 0xFFFF ends the list (rasta_item_set_list_build 0x105BDEC0, partner_rasta_item_set_list_build 0x10366400)")]];
 
 // =======================
 // Legend Rasta story episodes (header 0x884): the script file of each episode

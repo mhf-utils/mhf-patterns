@@ -207,8 +207,8 @@ struct SigilSkillPointsBudget {
 };
 
 // per skill (SigilSkill order): the points it rolls for each budget
-struct SigilSkillBaseInfo {
-	SigilSkillPointsBudget rolls_entries[8];
+struct SigilSkillPointRolls {
+	SigilSkillPointsBudget rolls_by_budget[8] [[comment("points rolled for each budget (was rolls_entries)")]];
 	s16 max_roll;
 	padding[2];
 	u16 can_red_roll;
@@ -224,7 +224,7 @@ SigilSkillProbabilities probabilities[recipes_len] @ header.ptrs.sigilSkillProba
     [[name("Sigil Skill Probabilities")]];
 BlacklistPtr blacklist_ptrs[importantNums.numSigilSkillBlacklists] @ header.ptrs.sigilSkillBlacklists
     [[name("Sigil Random Skill Blacklists")]];
-SigilSkillBaseInfo random_points_rolls[132] @ header.ptrs.sigilSkillBaseInfo [[name("Sigil Skill Base Info")]];
+SigilSkillPointRolls random_points_rolls[132] @ header.ptrs.sigilSkillPointRolls [[name("Sigil Skill Point Rolls"), comment("Per skill: points rolled by budget and the red roll rules (sigil_skill_is_red_roll) (was Sigil Skill Base Info, type SigilSkillBaseInfo)")]];
 
 // =======================
 // Zenith and Ranged sigils (header 0xBA8): the three weapon sigils (pw +0x920
@@ -323,7 +323,7 @@ u8 sigilClassThresholds[importantNums.numSigilClassThresholds] @ header.ptrs.sig
 u8 sigilIconThresholds[importantNums.numSigilIconThresholds] @ header.ptrs.sigilIconThresholds [[name("Sigil Icon Thresholds")]];
 
 // Header 0x890: sigil skills shown by their name alone when their merge counter
-// (header 0xAE8) is below 2 (FUN_101BFDD0; the others print their value with
+// (header 0xAE8) is below 2 (sigil_skill_list_draw; the others print their value with
 // pSkillValueFormats[2]); the sigil skill
 // merge (sigil_skills_merge) also treats them apart (sigil_skill_is_listed_no_value
 // returns 0 for them, 1 for the others). 0-terminated.
@@ -338,7 +338,7 @@ SigilSkillsNoValueAtOne sigilSkillsNoValueAtOne @ header.ptrs.sigilSkillsNoValue
 // instead of adding their values. sigil_counted_skill_bump maps (skill, value)
 // to its sigil text index (sigil_text_index_get) and looks it up; when listed,
 // the merged row's counter (starts at 1) goes up, capped at maxCount when > 0.
-// The sigil screens (FUN_101BFDD0, FUN_109963F0) then print the counter with
+// The sigil screens (sigil_skill_list_draw, sigil_screen_skills_draw) then print the counter with
 // pSkillValueFormats[2] instead of the value when it is 2 or more. 0-terminated.
 struct SigilCountedSkill {
     u16 textIndex [[comment("Sigil text index (pac 0xC44)")]];
@@ -388,7 +388,7 @@ RarityChangeRates rarityChangeAffinityRates @ header.ptrs.rarityChangeAffinityRa
 // cap, not a percent: the weapon attack becomes min(attack, cap[class][v]) for
 // sigil 80 value v (1-12; columns 0 and 13-15 are not read).
 // rarity_change_attack_cap (from player_recalc_attack_power_full),
-// shooting_rampage_attack_bonus, FUN_10A85580 (from myset_pl_init) and
+// shooting_rampage_attack_bonus, myset_preview_recalc_attack (from myset_pl_init) and
 // calculate_weapon_damage (G / Gou class, ex G rank > 0, equip type 2 / 3 or
 // Zenith weapons, the same gate as the rates above) read it.
 using RarityChangeAttackCaps = RarityChangeRates;

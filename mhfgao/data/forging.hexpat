@@ -8,8 +8,16 @@ struct CraftMaterial {
     padding[4];
 };
 
+/// Player equip type codes used by the Partnyaa tables (mhfgao.md); 0xFF ends a forging table
+enum PartnyaaEquipType : u8 {
+    Head = 2,
+    Body = 3,
+    Weapon = 6,
+    End = 0xFF
+};
+
 struct ForgingRecipe {
-    u8 equipType;
+    PartnyaaEquipType equipType;
     u8 purchasable;
     u16 equipId;
     CraftMaterial materials[4];
@@ -25,7 +33,7 @@ struct ForgingRecipe {
     padding[3];
 };
 
-Rows<ForgingRecipe,header.armorForgingCount> pArmorForging @ header.pArmorForging;
-Rows<ForgingRecipe,header.premiumArmorForgingCount> pPremiumArmorForging @ header.pPremiumArmorForging;
-Rows<ForgingRecipe,header.weaponForgingCount> pWeaponForging @ header.pWeaponForging;
-Rows<ForgingRecipe,header.premiumWeaponForgingCount> pPremiumWeaponForging @ header.pPremiumWeaponForging;
+ForgingRecipe pArmorForging[header.armorForgingCount] @ header.pArmorForging;
+ForgingRecipe pPremiumArmorForging[header.premiumArmorForgingCount] @ header.pPremiumArmorForging;
+ForgingRecipe pWeaponForging[header.weaponForgingCount] @ header.pWeaponForging;
+ForgingRecipe pPremiumWeaponForging[header.premiumWeaponForgingCount] @ header.pPremiumWeaponForging;

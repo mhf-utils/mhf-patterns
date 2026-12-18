@@ -79,7 +79,7 @@ struct ptr_table {
     ptr weaponPosByReach [[name("Weapon Position By Reach Pointer")]]; // @ 0x0DC, hd_dll_af4d14
     ptr wswordEftModelRanges [[name("Dual Blades Effect Model Ranges Pointer")]]; // @ 0x0E0, hd_dll_af4d08
     ptr armorModelIdLimits [[name("Armor Model Id Limits Pointer")]]; // @ 0x0E4, hd_dll_af47b5
-    ptr hd_dll_af47af       [[name("Equipment Counts Pointer"), comment("Seems to point to how many of certain objects there are, such as weapons")]];
+    ptr equipmentCounts [[name("Equipment Counts Pointer"), comment("u16 row counts by equip type (legs, type 1, head, chest, arms, waist, melee, ranged): rd_mhfdat, the armor descriptions (ex_goushu_exp_core adds +4 ... +0xA), Equip_flag_ck (equipment_counts.hexpat) (was hd_dll_af47af)")]]; // @ 0x0E8
     ptr skillTree [[name("Skill Tree Pointer")]]; // @ 0x0EC, hd_dll_af4d2d
     
     // + 0x0F0
@@ -97,8 +97,8 @@ struct ptr_table {
     
     ptr combineTripleBuckets [[name("Combine Triple Buckets Pointer")]]; // @ 0x110, hd_dll_af4de0
     ptr combineTripleIngredientA [[name("Combine Triple First Ingredients Pointer")]]; // @ 0x114, hd_dll_af4e1b
-    unk_ptr hd_dll_af4e0f;      // @ 0x118, no reader on HD or Wii U (Wii U slot 0x11C): {u16, u16} pairs ending 0xFFFF (rd_mhfdat walk; Wii U rd_mhfdat swaps them as u16)
-    unk_ptr hd_dll_af4e3a;      // @ 0x11C, no reader on HD or Wii U (Wii U slot 0x120): {s16 x 3} triples ending 0xFFFF (rd_mhfdat walk; Wii U rd_mhfdat swaps them as s16)
+    unk_ptr unk118Pairs;        // @ 0x118, no reader on HD or Wii U (Wii U slot 0x11C): {u16, u16} pairs ending 0xFFFF (rd_mhfdat walk; Wii U rd_mhfdat swaps them as u16) (was hd_dll_af4e0f)
+    unk_ptr unk11CTriples;      // @ 0x11C, no reader on HD or Wii U (Wii U slot 0x120): {s16 x 3} triples ending 0xFFFF (rd_mhfdat walk; Wii U rd_mhfdat swaps them as s16) (was hd_dll_af4e3a)
 
     
     ptr carveItemDrops          [[name("Carve Drop Data Pointer")]]; // + 0x120
@@ -118,7 +118,7 @@ struct ptr_table {
 
     ptr arenaStageInfoText [[name("Arena Stage Info Texts Pointer")]]; // @ 0x150, hd_dll_af51e0
     ptr arenaHelpQuestIds          [[name("Arena Help Text Quest IDs Pointer")]];
-    ptr arenaAmmo               [[name("Tutorial Item Lists Pointer")]];
+    ptr tutorialItemLists       [[name("Tutorial Item Lists Pointer"), comment("Item lists topped up in tutorial and sleep quests, same index as tutorialEquipSets (Pl_item_charge; arena.hexpat) (was arenaAmmo)")]]; // @ 0x158
     ptr tutorialEquipSets [[name("Tutorial Equipment Sets Pointer")]]; // @ 0x15C, hd_dll_af5261
 
     // + 0x160
@@ -152,8 +152,8 @@ struct ptr_table {
     ptr publicBarTargets [[name("Public Bar Targets Pointer")]]; // @ 0x1C0, hd_dll_af5661
     ptr plazaHrRanges [[name("Plaza HR Ranges Pointer")]]; // @ 0x1C4, hd_dll_af567c
     ptr bowArrowHitValues [[name("Bow Arrow Hit Values Pointer")]]; // @ 0x1C8, hd_dll_af57f2
-    unk_ptr hd_dll_af583d;      // @ 0x1CC, no reader on HD or Wii U (Wii U slot 0x1F4): u32 x important numbers +0x92, the last one 0xFFFFFFFF
-    unk_ptr hd_dll_af5843;      // @ 0x1D0, no reader on HD or Wii U (Wii U slot 0x1F8): u32 x important numbers +0x94, the last one 0xFFFFFFFF
+    unk_ptr unk1CCValues;       // @ 0x1CC, no reader on HD or Wii U (Wii U slot 0x1F4): u32 x important numbers +0x92, the last one 0xFFFFFFFF (was hd_dll_af583d)
+    unk_ptr unk1D0Values;       // @ 0x1D0, no reader on HD or Wii U (Wii U slot 0x1F8): u32 x important numbers +0x94, the last one 0xFFFFFFFF (was hd_dll_af5843)
     ptr mytraAdventures [[name("Mytra Adventure Dispatch Pointer")]]; // @ 0x1D4, hd_dll_af56ea
     ptr mytraCatEquipment [[name("Mytra Cat Equipment Pointer")]]; // @ 0x1D8, hd_dll_af56cc
     ptr mytraShopStage0 [[name("Mytra Shop Stock Stage 0 Pointer")]]; // @ 0x1DC, hd_dll_af56d2
@@ -172,8 +172,8 @@ struct ptr_table {
     ptr farmCatFailItemsHr51 [[name("Farm Cat Fail Items HR 51-99 Pointer")]]; // @ 0x210, hd_dll_af5784
     ptr lostItemRewardTiers [[name("Lost Item Reward Tiers Pointer")]]; // @ 0x214, hd_dll_af578a
     ptr helpCatItems [[name("Help Cat Items Pointer")]]; // @ 0x218, hd_dll_af57b9
-    unk_ptr hd_dll_af5849;      // @ 0x21C, no reader on HD or Wii U (Wii U slot 0x24C): u16 list ending 0 (Wii U rd_mhfdat), empty on the 3 files
-    unk_ptr hd_dll_af584f;      // @ 0x220, no reader on HD or Wii U (Wii U slot 0x250): u16 list ending 0 (Wii U rd_mhfdat)
+    unk_ptr unk21CList;         // @ 0x21C, no reader on HD or Wii U (Wii U slot 0x24C): u16 list ending 0 (Wii U rd_mhfdat), empty on the 3 files (was hd_dll_af5849)
+    unk_ptr unk220List;         // @ 0x220, no reader on HD or Wii U (Wii U slot 0x250): u16 list ending 0 (Wii U rd_mhfdat) (was hd_dll_af584f)
     ptr poogieCostumeSkillCuffs [[name("Poogie Costume Skill Cuffs Pointer")]]; // @ 0x224, hd_dll_af5855
     ptr mytraPoogieLevelThresholds [[name("Mytra Poogie Level Thresholds Pointer")]]; // @ 0x228, hd_dll_af584b
     ptr caravanVoyageRoutes [[name("Caravan Voyage Routes Pointer")]]; // @ 0x22C, hd_dll_af5861
@@ -197,13 +197,13 @@ struct ptr_table {
     ptr combineCpDailyLineups [[name("Combine CP Daily Lineups Pointer")]]; // @ 0x274, hd_dll_af59cb
     ptr combinePointTimedBonuses [[name("Combine Point Timed Bonuses Pointer")]]; // @ 0x278, hd_dll_af5a21
     ptr combineCpTimedBonuses [[name("Combine CP Timed Bonuses Pointer")]]; // @ 0x27C, hd_dll_af5a27
-    ptr weaponEffectSets [[name("Weapon Effect Sets Pointer")]]; // @ 0x280, hd_dll_af5a2d
-    ptr weaponEffects [[name("Weapon Effects Pointer")]]; // @ 0x284, hd_dll_af5a33
+    ptr gearSpriteSets [[name("Gear Sprite Sets Pointer"), comment("Weapons and armor (was weaponEffectSets)")]]; // @ 0x280, hd_dll_af5a2d
+    ptr gearSprites [[name("Gear Sprites Pointer"), comment("Was weaponEffects")]]; // @ 0x284, hd_dll_af5a33
     ptr questSearchMonsters [[name("Quest Search Monsters Pointer")]]; // @ 0x288, hd_dll_af5a39
     ptr questSearchFields [[name("Quest Search Fields Pointer")]]; // @ 0x28C, hd_dll_af5a3f
     ptr questSearchFieldsG [[name("Quest Search Fields (G Rank Counter) Pointer")]]; // @ 0x290, hd_dll_af5a45
-    ptr modelEffectSets [[name("Model Effect Sets Pointer")]]; // @ 0x294, hd_dll_af5a4b
-    ptr modelEffects [[name("Model Effects Pointer")]]; // @ 0x298, hd_dll_af5a51
+    ptr gearMeshEffectSets [[name("Gear Mesh Effect Sets Pointer"), comment("Sub-mesh effects picked by worn part, weapon class, wearer and model id (equip_model_effect_init) (was modelEffectSets)")]]; // @ 0x294, hd_dll_af5a4b
+    ptr gearMeshEffects [[name("Gear Mesh Effects Pointer"), comment("0xB4-byte sub-mesh (mesh / meshPart) animations run by model_effect_update (was modelEffects)")]]; // @ 0x298, hd_dll_af5a51
     ptr rastaItemSets [[name("Rasta Item Sets Pointer")]]; // @ 0x29C, hd_dll_af5a57
     ptr hasyuNpcPlayers [[name("Great Slaying NPC Players Pointer")]]; // @ 0x2A0, hd_dll_af5a5d
     ptr instructorChallengeTasks [[name("Instructor Challenge Tasks Pointer")]]; // @ 0x2A4, hd_dll_af5ae0
@@ -233,7 +233,7 @@ struct ptr_table {
     ptr padControlIcons [[name("Pad Control Icons Pointer")]]; // @ 0x304, hd_dll_af5bfa
     ptr padControlIconsType1 [[name("Pad Control Icons (Type 1) Pointer")]]; // @ 0x308, hd_dll_af5c00
     ptr padControlIconsType3 [[name("Pad Control Icons (Type 3) Pointer")]]; // @ 0x30C, hd_dll_af5c06
-    unk_ptr hd_dll_af5c0c;      // @ 0x310, no reader (HD or Wii U): 35 control icon rows (control_icons.hexpat)
+    unk_ptr unreadControlIconRows [[name("Unread Control Icon Rows Pointer"), comment("No reader (HD or Wii U): 35 rows sized like the pad control icon tables around it (important numbers +0xC6 ... +0xD6), control_icons.hexpat (was hd_dll_af5c0c)")]]; // @ 0x310
     ptr padControlIconsType5 [[name("Pad Control Icons (Type 5) Pointer")]]; // @ 0x314, hd_dll_af5c12
     ptr secretBookEffects [[name("Secret Book Effects Pointer")]]; // @ 0x318
     ptr innerBodyModels [[name("Inner Body Models Pointer")]]; // @ 0x31C, hd_dll_af5c18
@@ -247,9 +247,9 @@ struct ptr_table {
     ptr chequeGateByPlayers [[name("Cheque Gate by Players Pointer")]]; // @ 0x334, hd_dll_af5c2a
     ptr chequeGateByPlayersRasta [[name("Cheque Gate by Players (Rasta) Pointer")]]; // @ 0x338, hd_dll_af5c30
     ptr protectedItems [[name("Protected Items Pointer")]]; // @ 0x33C, hd_dll_af5c36
-    unk_ptr hd_dll_af5c3c;      // @ 0x340, no reader (Wii U 0x368 none): {u16 item 0x65E, u16 5, u32 0} (ticket_rows.hexpat)
-    unk_ptr hd_dll_af5c42;      // @ 0x344, no reader (Wii U 0x36C none): {u16 item 0x65F, u16 5, u32 0}
-    unk_ptr hd_dll_af5c48;      // @ 0x348, no reader (Wii U 0x370 none): {u16 item 0x660, u16 5, u32 0}
+    unk_ptr unreadHlTicketRow [[name("Unread HL Ticket Row Pointer"), comment("No reader (Wii U 0x368 none): {u16 item 0x65E HL Tkt, u16 5, u32 0} (ticket_rows.hexpat) (was hd_dll_af5c3c)")]]; // @ 0x340
+    unk_ptr unreadExTicketRow [[name("Unread EX Ticket Row Pointer"), comment("No reader (Wii U 0x36C none): {u16 item 0x65F EX Tkt, u16 5, u32 0} (was hd_dll_af5c42)")]]; // @ 0x344
+    unk_ptr unreadCaTicketRow [[name("Unread CA Ticket Row Pointer"), comment("No reader (Wii U 0x370 none): {u16 item 0x660 CA Tkt, u16 5, u32 0} (was hd_dll_af5c48)")]]; // @ 0x348
     ptr boxSearchIcons [[name("Box Search Icons Pointer")]]; // @ 0x34C, hd_dll_af5c4e
     ptr boxSearchDecorations [[name("Box Search Decorations Pointer")]]; // @ 0x350, hd_dll_af5c54
     ptr boxSearchSkillTrees [[name("Box Search Skill Trees Pointer")]]; // @ 0x354, hd_dll_af5c5a
@@ -358,7 +358,7 @@ struct ptr_table {
     ptr randomShellTypes [[name("Random Gunlance Shell Types Pointer")]]; // @ 0x4F0, hd_dll_af6310
     ptr handlingDrawSpeed [[name("Handling Draw Speed Pointer")]]; // @ 0x4F4, hd_dll_af632e
     ptr randomSharpnessGunlance [[name("Random Sharpness Gunlance Pointer")]]; // @ 0x4F8, hd_dll_af6316
-    unk_ptr hd_dll_af5ce4;      // @ 0x4FC, no reader (Wii U 0x528 none): one 48-byte row (important numbers +0x1B6 = 1), unread_blocks.hexpat
+    unk_ptr unk4FCRows;         // @ 0x4FC, no reader (Wii U 0x528 none): one 48-byte row (important numbers +0x1B6 = 1), unread_blocks.hexpat (was hd_dll_af5ce4)
     ptr exGTopTierRollPercentsGunlance [[name("Ex G Top Tier Roll Percents Gunlance Pointer")]]; // @ 0x500, hd_dll_af631c
     ptr exGMidTierRollPercentsGunlance [[name("Ex G Mid Tier Roll Percents Gunlance Pointer")]]; // @ 0x504, hd_dll_af6322
     ptr exGBaseTierRollOverridesGunlance [[name("Ex G Base Tier Roll Overrides Gunlance Pointer")]]; // @ 0x508, hd_dll_af6328
@@ -368,7 +368,7 @@ struct ptr_table {
     ptr eventSceneScripts [[name("Event Scene Scripts Pointer")]]; // @ 0x518, hd_dll_af6440
     ptr monsterIconIndices [[name("Monster Icon Indices Pointer")]]; // @ 0x51C
     ptr evolutionGunAmmo [[name("Evolution Gun Extra Ammo Pointer")]]; // @ 0x520, hd_dll_af647d
-    ptr my_mission_data         [[name("My Mission Data Pointer")]];
+    ptr sr500Abilities          [[name("SR500 Abilities Pointer"), comment("Read by sb_sr500_abi_get / gsb_sr500_abi_get and my_mission_check_requirements (missions.hexpat) (was my_mission_data)")]];
     ptr secretBookEffectValues [[name("Secret Book Effect Values Pointer")]]; // @ 0x528, hd_dll_af658e
     ptr myHouseArmorDisplays [[name("My House Armor Displays Pointer")]]; // @ 0x52C, hd_dll_af659a
     ptr myMissionMSetObjectives [[name("My Mission (selmmission) Set Objectives Pointer")]]; // @ 0x530, hd_dll_af65ea
@@ -377,7 +377,7 @@ struct ptr_table {
     ptr monsterHitzoneEffectScales [[name("Monster Hitzone Effect Scales Pointer")]]; // @ 0x53C, hd_dll_af65fc
     ptr soundVolumeCurves [[name("Sound Volume Curves Pointer")]]; // @ 0x540, hd_dll_af6602
     ptr soundCurves2 [[name("Sound Curves 2 Pointer")]]; // @ 0x544, hd_dll_af6608
-    ptr soundTypes [[name("Sound Types Pointer")]]; // @ 0x548, hd_dll_af660e
+    ptr sound3DProfiles [[name("3D Sound Profiles Pointer"), comment("112 rows of 0x14: se_req_3D type = row (hearing distances, volume curves, sound id offset; 548_notes.md) (was soundTypes)")]]; // @ 0x548, hd_dll_af660e
     ptr seasonalEventTiming     [[name("Seasonal Event Timing Table Pointer")]];
     ptr titleCategories [[name("Title Categories Pointer")]]; // @ 0x550, hd_dll_af661a
     ptr evoBowgunBombRates [[name("Evolution Bowgun Bomb Rates Pointer")]]; // @ 0x554, hd_dll_af6640
@@ -395,14 +395,14 @@ struct ptr_table {
     ptr priorityRequestEntries [[name("Guild Priority Request Entries Pointer")]]; // @ 0x584, hd_dll_af6688
     ptr priorityRequestRotations [[name("Guild Priority Request Rotations Pointer")]]; // @ 0x588, hd_dll_af668e
     ptr cookingMenuLayout [[name("Cooking Menu Layout Pointer")]]; // @ 0x58C, hd_dll_af6694
-    unk_ptr hd_dll_af669a;      // @ 0x590, no reader (Wii U 0x5BC none): 16-byte rows (important numbers +0x1F8 = 123) then a zero row, unread_blocks.hexpat
+    unk_ptr unk590Rows;         // @ 0x590, no reader (Wii U 0x5BC none): 16-byte rows (important numbers +0x1F8 = 123) then a zero row, unread_blocks.hexpat (was hd_dll_af669a)
     ptr skillEffects [[name("Skill Effects Pointer")]]; // @ 0x594, hd_dll_af66a0
     ptr gArmorFxElementRate [[name("G Armor Fx Element Rate Pointer")]]; // @ 0x598, hd_dll_af66a6
     ptr gArmorFxStatusRate [[name("G Armor Fx Status Rate Pointer")]]; // @ 0x59C, hd_dll_af66ac
     ptr gArmorFxElementPercent [[name("G Armor Fx Element Percent Pointer")]]; // @ 0x5A0, hd_dll_af66b2
     ptr gArmorFxStatusPercent [[name("G Armor Fx Status Percent Pointer")]]; // @ 0x5A4, hd_dll_af66b8
     ptr gArmorFxAttackAdd [[name("G Armor Fx Attack Add Pointer")]]; // @ 0x5A8, hd_dll_af66be
-    unk_ptr hd_dll_af66c4;      // @ 0x5AC, no reader (Wii U 0x5D8 none): points 8 zero bytes before the first string of the string pool (same offset on the 3 files), not a table
+    unk_ptr unk5ACBeforeStringPool; // @ 0x5AC, no reader (Wii U 0x5D8 none): points 8 zero bytes before the first string of the string pool (same offset on the 3 files), not a table (was hd_dll_af66c4)
     ptr hcKaiCritDamage [[name("HC Kai Critical Damage Pointer")]]; // @ 0x5B0, hd_dll_af66ca
     ptr hcKaiDefense [[name("HC Kai Defense Pointer")]]; // @ 0x5B4, hd_dll_af66d0
     ptr secretBookSrLevels [[name("Secret Book SR Levels Pointer")]]; // @ 0x5B8, hd_dll_af703a
@@ -439,14 +439,14 @@ struct ptr_table {
     ptr sigilCraftingRecipes    [[name("Sigil Crafting Recipes Pointer")]];        // @ 0x620, hd_dll_af6d60
     ptr sigilSkillProbabilities [[name("Sigil Skill Probabilities Pointer")]];     // hd_dll_af6d66
     ptr sigilSkillBlacklists    [[name("Sigil Skill Blacklists Pointer")]];        // hd_dll_af6d6c
-    ptr sigilSkillBaseInfo      [[name("Sigil Skill Base Info Pointer")]];         // hd_dll_af6da0
+    ptr sigilSkillPointRolls    [[name("Sigil Skill Point Rolls Pointer"), comment("Per skill: points rolled by budget and red roll rules (sigil_skill_is_red_roll; sigils.hexpat) (was sigilSkillBaseInfo)")]];         // hd_dll_af6da0
     ptr sigilClassThresholds [[name("Sigil Class Thresholds Pointer")]]; // @ 0x630, hd_dll_af6da6
     ptr sigilCraftMaterials [[name("Sigil Craft Materials Pointer")]]; // @ 0x634, hd_dll_af6dac
     ptr sigilIconThresholds [[name("Sigil Icon Thresholds Pointer")]]; // @ 0x638, hd_dll_af6db2
     ptr shellCompress [[name("Shell Compress Pointer")]]; // @ 0x63C, hd_dll_af6db8
     ptr hbgShotGaugeGains [[name("HBG Shot Gauge Gains Pointer")]]; // @ 0x640, hd_dll_af6dbe
     ptr fencingHitstopOverrides [[name("Fencing Hitstop Overrides Pointer")]]; // @ 0x644, hd_dll_af6e7c
-    ptr skillParams [[name("Skill Parameters Pointer"), comment("Rush gauge thresholds at +0x64; the rest is shared with other skills")]]; // @ 0x648, hd_dll_af6eab
+    ptr playerConstants [[name("Player Constants Pointer"), comment("0x80-byte block of player constants read by ~40 functions: medicine values, Tower rank limits and timers, Rush gauge thresholds at +0x64, gunner ammo save thresholds (skills.hexpat, mhfdat_slots.md +0x648) (was skillParams)")]]; // @ 0x648, hd_dll_af6eab
     ptr roadMilestones [[name("Road Floor Milestones Pointer")]]; // @ 0x64C, hd_dll_af6eb1
     ptr shortcutCombineBlockedActions [[name("Shortcut Combine Blocked Actions Pointer")]]; // @ 0x650, hd_dll_af6eb7
     ptr lanceComboRules [[name("Lance Combo Rules Pointer")]]; // @ 0x654, hd_dll_af6e82
@@ -475,7 +475,7 @@ struct ptr_table {
     ptr partnerStarterWeapons [[name("Partner Starter Weapons Pointer")]]; // @ 0x6B0, hd_dll_af7058
     ptr partnerArmorSetA [[name("Partner Armor Set A Pointer")]]; // @ 0x6B4, hd_dll_af705e
     ptr partnerArmorSetB [[name("Partner Armor Set B Pointer")]]; // @ 0x6B8, hd_dll_af7064
-    unk_ptr hd_dll_af706a;      // @ 0x6BC, no reader (Wii U 0x6B8 none): 44-byte rows (important numbers +0x26A = 9), unread_blocks.hexpat
+    unk_ptr unk6BCRows;         // @ 0x6BC, no reader (Wii U 0x6B8 none): 44-byte rows (important numbers +0x26A = 9), unread_blocks.hexpat (was hd_dll_af706a)
     ptr monsterPriceBoard [[name("Monster Price Board Pointer")]]; // @ 0x6C0, hd_dll_af7070
     ptr carveNormalItems [[name("Carve Normal Items Pointer")]]; // @ 0x6C4, hd_dll_af704c
     // G1 to G7 quest lists, each to a u32 holding the list's address (quests.hexpat)
@@ -490,7 +490,7 @@ struct ptr_table {
     ptr gatherStarItems0 [[name("Gather Star Items 0 Pointer")]]; // @ 0x6E8, hd_dll_af7390
     ptr gatherStarItems2 [[name("Gather Star Items 2 Pointer")]]; // @ 0x6EC, hd_dll_af7396
     ptr veggieElderTradeMaps [[name("Veggie Elder Trade Maps Pointer")]]; // @ 0x6F0, hd_dll_af739c
-    unk_ptr hd_dll_af73d7;      // @ 0x6F4, no reader (Wii U 0x6F0 none): one 8-byte row (important numbers +0x286 = 1), unread_blocks.hexpat
+    unk_ptr unk6F4Row;          // @ 0x6F4, no reader (Wii U 0x6F0 none): one 8-byte row (important numbers +0x286 = 1), unread_blocks.hexpat (was hd_dll_af73d7)
     ptr keyConfigGroupCount [[name("Key Config Group Count Pointer"), comment("u8: the input-context group count (21; key_config.hexpat)")]]; // @ 0x6F8, hd_dll_af73dd
     ptr keyConfigActionCounts [[name("Key Config Action Counts Pointer")]]; // @ 0x6FC, hd_dll_af73e3
     ptr keyConfigPadSlots [[name("Key Config Pad Slots Pointer")]]; // @ 0x700, hd_dll_af73e9
@@ -500,8 +500,8 @@ struct ptr_table {
     ptr keyConfigMouseAssign [[name("Key Config Mouse Assign Pointer")]]; // @ 0x710
     ptr keyConfigCharKeys [[name("Key Config Character Keys Pointer")]]; // @ 0x714, hd_dll_af771d
     ptr boxSearchSigilSkills [[name("Box Search Sigil Skills Pointer")]]; // @ 0x718, hd_dll_af5c66
-    unk_ptr hd_dll_af7723;      // @ 0x71C, no reader (Wii U 0x718 none): u16[2] (important numbers +0x28A = 2), unread_blocks.hexpat
-    unk_ptr hd_dll_af7729;      // @ 0x720, no reader (Wii U 0x71C none): one 12-byte row (important numbers +0x28C = 1), unread_blocks.hexpat
+    unk_ptr unk71CValues;       // @ 0x71C, no reader (Wii U 0x718 none): u16[2] (important numbers +0x28A = 2), unread_blocks.hexpat (was hd_dll_af7723)
+    unk_ptr unk720Values;       // @ 0x720, no reader (Wii U 0x71C none): one 12-byte row (important numbers +0x28C = 1), unread_blocks.hexpat (was hd_dll_af7729)
     ptr weaponModelSoundIds [[name("Weapon Model Sound Ids Pointer")]]; // @ 0x724, hd_dll_af772f
     ptr sigilRecoveryItems [[name("Sigil Recovery Items Pointer")]]; // @ 0x728, hd_dll_af7735
     ptr playerUniqueParams [[name("Player Unique Parameters Pointer")]]; // @ 0x72C, hd_dll_af773b
@@ -563,7 +563,7 @@ struct ptr_table {
     ptr serverBoxSlotChancesByMode [[name("Server Reward Box Slot Chances by Mode Pointer")]]; // @ 0x7FC, hd_dll_af7a00
     ptr partnerLooks [[name("Partner Looks Pointer")]]; // @ 0x800, hd_dll_af7a8e
     ptr AutomaticSkillsTable    [[name("Automatic Skills Table Pointer")]];
-    ptr mapVariantLayouts [[name("Map Variant Layouts Pointer"), comment("important numbers +0x2FA rows of 16 s8 (one per event spot), row = quest mapVariant (map 0x40 / 0x41 event: CEventMap40_Init, CEventMap40_SpotTimerMain, CEventMap40_GetLayoutValue, FUN_11385970)")]]; // @ 0x808, hd_dll_af7a9a
+    ptr mapVariantLayouts [[name("Map Variant Layouts Pointer"), comment("important numbers +0x2FA rows of 16 s8 (one per event spot), row = quest mapVariant (map 0x40 / 0x41 event: CEventMap40_Init, CEventMap40_SpotTimerMain, CEventMap40_GetLayoutValue, map_event_map40_event_apply)")]]; // @ 0x808, hd_dll_af7a9a
     ptr incitementTunables [[name("Incitement Tunables Pointer")]]; // @ 0x80C, hd_dll_af7aa0
     ptr guildHallRewardLists [[name("Guild Hall Reward Lists Pointer")]]; // @ 0x810, hd_dll_af7aa6
     ptr guildHallRewardGroups [[name("Guild Hall Reward Groups Pointer")]]; // @ 0x814, hd_dll_af7ae3
@@ -572,7 +572,7 @@ struct ptr_table {
     ptr guildHallRewardExtraItemsHrLow [[name("Guild Hall Reward Extra Items HR 1-30 Pointer")]]; // @ 0x820, hd_dll_af7af5
     ptr guildHallRewardExtraItemsHrMid [[name("Guild Hall Reward Extra Items HR 31-100 Pointer")]]; // @ 0x824, hd_dll_af7afb
     ptr guildHallRewardExtraItemsHrHigh [[name("Guild Hall Reward Extra Items HR 101+ Pointer")]]; // @ 0x828, hd_dll_af7b01
-    ptr header82C [[name("Header 0x82C Pointer (not relocated)")]]; // @ 0x82C
+    ptr unreadGuildHallRewardExtraItems [[name("Unread Guild Hall Reward Extra Items Pointer (not relocated)"), comment("File offset (rd_mhfdat does not relocate it, no reader) of a fourth 10-entry ~item list stored like the 0x820-0x828 Guild Hall extra item lists, all ~0x0674; important numbers +0x30A = 10 (unread_blocks.hexpat) (was header82C)")]]; // @ 0x82C
     ptr incitementEnmityCut [[name("Incitement Enmity Cut Pointer")]]; // @ 0x830, hd_dll_af7b07
     ptr incitementUnreachableRelease [[name("Incitement Unreachable Release Pointer")]]; // @ 0x834, hd_dll_af7b0d
     ptr partnerSkills [[name("Partner Skills Pointer")]]; // @ 0x838, hd_dll_af7b13
@@ -591,7 +591,7 @@ struct ptr_table {
     ptr guildCookingIngredients [[name("Guild Cooking Ingredients Pointer")]]; // @ 0x86C, hd_dll_af7b7f
     ptr legendRastaDailyRotation [[name("Legend Rasta Daily Rotation Pointer")]]; // @ 0x870, hd_dll_af7b85
     ptr secretBookRewardsGR500 [[name("Secret Book GR 500 Rewards Pointer")]]; // @ 0x874, hd_dll_af7b8b
-    unk_ptr hd_dll_af7b91;
+    unk_ptr unreadCaravanRankingRoutes [[name("Unread Caravan Ranking Routes Pointer"), comment("No reader (every 0x10C-row reader uses 0x91C): important numbers +0x32C RankingRoute rows, relocated like 0x91C, routes 10001-20010 (caravan.hexpat) (was hd_dll_af7b91)")]]; // @ 0x878
     ptr guildAdventureDestinations [[name("Guild Adventure Destinations Pointer")]]; // @ 0x87C, hd_dll_af7be3
     ptr guildAdventureRewards [[name("Guild Adventure Rewards Pointer")]]; // @ 0x880, hd_dll_af7c0a
     ptr legendRastaStoryEpisodes [[name("Legend Rasta Story Episodes Pointer")]]; // @ 0x884, hd_dll_af7c10
@@ -608,7 +608,7 @@ struct ptr_table {
     ptr treasureHuntSpots [[name("Treasure Hunt Spots Pointer")]]; // @ 0x8B0, hd_dll_af7b55
     ptr courseBonusItems [[name("Course Bonus Items Pointer")]]; // @ 0x8B4, hd_dll_af7ce0
     ptr courseBonusItemsRight10 [[name("Course Bonus Items (Rights 8 + 10) Pointer")]]; // @ 0x8B8, hd_dll_af7ce6
-    unk_ptr hd_dll_af7cec;
+    unk_ptr unreadAppCodeRows [[name("Unread App Code Rows Pointer"), comment("No reader: important numbers +0x34C rows {string or u32, u16, u16}, 105 hold app / campaign codes such as APP_MHHQ (unread_blocks.hexpat) (was hd_dll_af7cec)")]]; // @ 0x8BC
     ptr evadeActions [[name("Evade Actions Pointer")]]; // @ 0x8C0, hd_dll_af7d34
     ptr assistanceTunables [[name("Assistance Tunables Pointer")]]; // @ 0x8C4, hd_dll_af7d67
     ptr companionStagePoints [[name("Companion Stage Points Pointer")]]; // @ 0x8C8, hd_dll_af7e55
@@ -629,8 +629,8 @@ struct ptr_table {
     ptr guildWeeklyBonusValues [[name("Guild Weekly Bonus Values Pointer")]]; // @ 0x904, hd_dll_af8171
     ptr catDecoSearchSkillCategories [[name("Cat Decoration Search Skill Categories Pointer")]]; // @ 0x908, hd_dll_af5c6c
     ptr felyneGmShop [[name("Felyne Gm Shop Pointer")]]; // @ 0x90C, hd_dll_af8177
-    ptr extraCounters [[name("Extra Counters Pointer"), comment("u16 counts ending at 0: +0 the Felyne Gm shop (0x90C), +4 the Blue NPC Gm shop (0x924), +8 / +0xA the Hunting Road skills (0x930 / 0x934), +0xC the Tower upgrade cost tables (0x93C), +0xE the Tower medal shop (0x948)")]]; // @ 0x910, hd_dll_af469d
-    unk_ptr hd_dll_af818f;
+    ptr roadTowerTableCounts [[name("Road and Tower Table Counts Pointer"), comment("(was extraCounters) u16 counts ending at 0: +0 the Felyne Gm shop (0x90C), +4 the Blue NPC Gm shop (0x924), +8 / +0xA the Hunting Road skills (0x930 / 0x934), +0xC the Tower upgrade cost tables (0x93C), +0xE the Tower medal shop (0x948)")]]; // @ 0x910, hd_dll_af469d
+    unk_ptr unreadNsoEventSoundRow [[name("Unread NSO Event Sound Row Pointer"), comment("No reader: one row {u32, ptr, u32 1} pointing at one entry laid out like the NSO event sounds of 0x918 (unread_blocks.hexpat) (was hd_dll_af818f)")]]; // @ 0x914
     ptr nsoEventSounds [[name("NSO Event Sounds Pointer")]]; // @ 0x918, hd_dll_af81cc
     ptr caravanRankingRoutes [[name("Caravan Ranking Routes Pointer")]]; // @ 0x91C, hd_dll_af821c
     ptr felyneGmShopStockRolls [[name("Felyne Gm Shop Stock Rolls Pointer")]]; // @ 0x920, hd_dll_af8183
@@ -691,7 +691,7 @@ struct ptr_table {
     ptr specialSlotChancesBasicG [[name("Special Basic G Reward Slot Chances Pointer")]]; // @ 0x9E8, hd_dll_af8660
     ptr specialSlotChancesSubG [[name("Special Sub G Reward Slot Chances Pointer")]]; // @ 0x9EC, hd_dll_af8690
     ptr specialSlotChancesCaptureG [[name("Special Capture G Reward Slot Chances Pointer")]]; // @ 0x9F0, hd_dll_af86c0
-    unk_ptr hd_dll_af86f0;
+    unk_ptr unk9F4Value [[name("Header 0x9F4 Value Pointer"), comment("No reader: u32 0 (was hd_dll_af86f0)")]]; // @ 0x9F4
     ptr exoticBonusMaterials [[name("GR800 Exotic Bonus Materials Pointer")]]; // @ 0x9F8, hd_dll_af86f6
     ptr evoSeries8 [[name("Evolution Series 8 Pointer")]]; // @ 0x9FC, hd_dll_af86fc
     ptr evoSeries9 [[name("Evolution Series 9 Pointer")]]; // @ 0xA00, hd_dll_af8702
@@ -725,7 +725,7 @@ struct ptr_table {
     ptr clanConquestMonsterLevelPoints [[name("Clan Conquest Monster Level Points Pointer")]]; // @ 0xA5C, hd_dll_af87f2
     ptr playerMonsterMotionBanks [[name("Player Monster Motion Banks Pointer")]]; // @ 0xA60, hd_dll_af87f8
     u32 playerSoundBankCount [[name("Player Sound Bank Count")]]; // @ 0xA64, + 0x12 banks
-    unk_ptr hd_dll_af87fe;
+    unk_ptr unkA68Values [[name("Header 0xA68 Values Pointer"), comment("No reader: 10 u16 (was hd_dll_af87fe)")]]; // @ 0xA68
     ptr titleUnlocks [[name("Title Unlocks Pointer")]]; // @ 0xA6C, hd_dll_af8804
     ptr bowgunShotTables [[name("Bowgun Shot Tables Pointer")]]; // @ 0xA70, hd_dll_af8819
     u32 halkSkillBookOrderCount [[name("Halk Skill Book Order Count")]]; // @ 0xA74
@@ -738,7 +738,7 @@ struct ptr_table {
     ptr SwitchAxe_Params        [[name("Switch Axe Params Pointer")]];                 // @ 0xA90
     ptr aiNoCarveQuests [[name("AI No Carve Quests Pointer")]]; // @ 0xA94, hd_dll_af8cac
 
-    ptr questList               [[name("Quest List Struct Pointer")]];
+    ptr hrStarQuestLists        [[name("HR Star Quest Lists Pointer"), comment("6 quest list pointers, HR 1* to 6* (mhfdat_find_hr_quest_item_by_quest_id, mhfdat_hr_star_tier_check_key_quest_progress_bits; quests.hexpat) (was questList)")]];
 
     ptr experienceQuests [[name("Experience Quests Pointer")]]; // @ 0xA9C, hd_dll_af8cf8
     ptr obscurity [[name("Obscurity Pointer")]]; // @ 0xAA0, hd_dll_af8cfe
@@ -760,19 +760,19 @@ struct ptr_table {
     ptr captureBreakRewardsZenith [[name("Zenith Capture and Break Rewards Pointer")]]; // @ 0xACC, hd_dll_af8dc1
     ptr monsterCarvePointsSmallParty [[name("Berserk Raviente Small Party Carve Points Pointer")]]; // @ 0xAD0, hd_dll_af8dc7
     ptr monsterStartActions [[name("Monster Start Actions Pointer")]]; // @ 0xAD4, hd_dll_af8d60
-    ptr equipModelEffectRows [[name("Equip Model Effect Rows Pointer")]]; // @ 0xAD8, hd_dll_af7da4
-    ptr equipModelEffectLists [[name("Equip Model Effect Lists Pointer")]]; // @ 0xADC, hd_dll_af7daa
+    ptr boneChainSets [[name("Bone Chain Sets Pointer"), comment("110 rows of 4 {bone chain, param}: rows of g_equip_bone_chain_records (DLL 0x118DEA08, swinging parts) run by equip_*_model_effects_update (was equipModelEffectRows)")]]; // @ 0xAD8, hd_dll_af7da4
+    ptr modelBoneChainLists [[name("Model Bone Chain Lists Pointer"), comment("10 lists {model id, bone chain set} by hairstyle / head / body / waist / weapon / Partnyaa head model (equip_model_effect_row_find) (was equipModelEffectLists)")]]; // @ 0xADC, hd_dll_af7daa
     ptr forgeRankWeaponLists [[name("Forge Rank Weapon Lists Pointer")]]; // @ 0xAE0, hd_dll_af8e16
     ptr forgeRankArmorLists [[name("Forge Rank Armor Lists Pointer")]]; // @ 0xAE4, hd_dll_af8e5e
     ptr sigilCountedSkills [[name("Sigil Counted Skills Pointer")]]; // @ 0xAE8, hd_dll_af7b6d
     ptr combineSoulRecipes [[name("Combine Soul Recipes Pointer")]]; // @ 0xAEC, hd_dll_af59b3
-    ptr quizQuestHeader [[name("Quiz Quest Header Pointer")]]; // @ 0xAF0, hd_dll_af46e9
-    ptr quizQuestSpawnsA [[name("Quiz Quest Spawns A Pointer")]]; // @ 0xAF4, hd_dll_af8eae
-    ptr quizQuestSpawnsB [[name("Quiz Quest Spawns B Pointer")]]; // @ 0xAF8, hd_dll_af8eb4
+    ptr quizQuestCounts [[name("Quiz Quest Counts Pointer"), comment("Only counts: the 0xAF4 / 0xAF8 rows and the questions of the 5 sets (quiz_quest.hexpat) (was quizQuestHeader)")]]; // @ 0xAF0, hd_dll_af46e9
+    ptr quizQuestSpawnsOnce [[name("Quiz Quest Spawns (Placed Once) Pointer"), comment("quiz_quest_spawns_a_place places every row at once, no stage test (mhfdat_slots.md +0xAF8) (was quizQuestSpawnsA)")]]; // @ 0xAF4, hd_dll_af8eae
+    ptr quizQuestSpawnsPerStage [[name("Quiz Quest Spawns (Per Stage) Pointer"), comment("quest_area_monsters_spawn_for_stage places the rows of the stage it sets up (was quizQuestSpawnsB)")]]; // @ 0xAF8, hd_dll_af8eb4
     ptr quizQuestQuestions [[name("Quiz Quest Questions Pointer")]]; // @ 0xAFC, hd_dll_af8eba
     ptr quizQuestTimeLimits [[name("Quiz Quest Time Limits Pointer")]]; // @ 0xB00, hd_dll_af8f01
-    ptr dataCounters [[name("Data Counters Pointer"), comment("u16 counts ending at 0: +2 / +0xE the Road / solo Road monster scales, +4 the Road cat shop (0xB10), +6 the Road rank curve (u32 count), +8 the Road monster points")]]; // @ 0xB04, hd_dll_af4709
-    unk_ptr hd_dll_af8f07;
+    ptr roadTableCounts [[name("Road Table Counts Pointer"), comment("(was dataCounters) u16 counts ending at 0: +2 / +0xE the Road / solo Road monster scales, +4 the Road cat shop (0xB10), +6 the Road rank curve (u32 count), +8 the Road monster points")]]; // @ 0xB04, hd_dll_af4709
+    unk_ptr unkB08Ids [[name("Header 0xB08 Ids Pointer"), comment("No reader: 82 ascending u8 ids, count = road table counts +0 (was hd_dll_af8f07)")]]; // @ 0xB08
     ptr roadMonsterScales [[name("Road Monster Scales Pointer")]]; // @ 0xB0C, hd_dll_af8f0d
     ptr Road_Cat_Item_Shop_Pointer [[name("Road Cat Item Shop Pointer")]];      // @ 0xB10
     ptr roadRankCurve [[name("Road Rank Curve Pointer")]]; // @ 0xB14, hd_dll_af8f19

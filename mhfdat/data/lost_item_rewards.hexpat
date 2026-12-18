@@ -25,7 +25,7 @@ enum LostItemRankKind : u8 {
     HrTier = 1, // hr_rank_threshold_table band + 1 (1 at HR1 ... 7 at HR999)
     Skipped = 2, // the row is never taken (also above 4)
     GRank = 3, // get_g_class_rank
-    HighestGsr = 4 // FUN_10B395D0 (the highest GSR of the secret books)
+    HighestGsr = 4 // gsr_get_highest_rank (0x10B395D0) (the highest GSR of the secret books)
 };
 
 struct LostItemDrop {

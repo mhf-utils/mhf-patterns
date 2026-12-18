@@ -127,19 +127,22 @@ struct g50RangedUpgrade {
 
 struct ArmorUpgradeMatLevel {
     u8 quantity;
-    u8 unlockFlag [[comment("1 or 2: the material item flag (DAT_1ED7A4E0) must be set (FUN_10528200)")]];
+    u8 unlockFlag [[comment("1 or 2: the material item flag (DAT_1ED7A4E0) must be set (forge_armor_has_unlocked_upgrade (0x10528200))")]];
 };
 
-struct RegAUpgradeRow {
+// One material of an armor upgrade list (was RegAUpgradeRow)
+struct ArmorUpgradeMaterial {
     u16 itemID [[format("getItemName"), comment("0 ends the list")]];
     ArmorUpgradeMatLevel level[7] [[comment("[0] armor_upgrade_mats_get_base, [L + 1] armor_upgrade_mats_get_for_next_level at upgrade level L")]];
 };
 
-struct GenericAUpgrade {
-    RegAUpgradeRow itemsForUpgrade [ while (std::mem::read_unsigned($, 2) != 0) ];
+// The materials of one armor UpgradeID (was GenericAUpgrade)
+struct ArmorUpgradeMaterialList {
+    ArmorUpgradeMaterial materials [ while (std::mem::read_unsigned($, 2) != 0) ] [[comment("(was itemsForUpgrade)")]];
 };
 
-struct SigilTowerTable {
+// One recipe of the Tower sigil shop (was SigilTowerTable)
+struct TowerSigilRecipe {
     u16 ItemID           [[format("getItemName")]];
     u16 unk02            [[comment("No reader in the Tower sigil code (tower_seal_craft_fill_recipes); 0 on the 3 files")]];
     u16 ItemCraft1       [[format("getItemName")]];
@@ -177,7 +180,7 @@ struct CraftMatReq {
 	u8 materialUnlock3;
 	u8 materialUnlock4;
 	u16 rankReq                  [[comment("0: no rank check. Else compared with HR, or GR when the forge category is not 0 / 4 (mhfSeisanCheckHunterRank), or with a Secret Book rank in rankCheckMode 4-17")]];
-	u16 rankCheckMode            [[comment("FUN_10BA8950: 0 rank or key flags, 1 key flags only, 2 rank only, 3 rank and key flags, 4-14 / 15 / 16 / 17 Secret Book unlocked and SbGetRank >= rankReq")]];
+	u16 rankCheckMode            [[comment("seisan_check_rank_by_mode (0x10BA8950): 0 rank or key flags, 1 key flags only, 2 rank only, 3 rank and key flags, 4-14 / 15 / 16 / 17 Secret Book unlocked and SbGetRank >= rankReq")]];
 	u16 previewAble              [[comment("not 0: listed without the unlock checks, with the Info tag (smithy_armor_list_draw_entry, pSmithyMenuTexts[0x11])")]];
 	padding[2];
 	u8 forgeFlags                [[color("8888FF"), comment("bit 0: the forge lists the row (Shop_equip_flag_set, forge_armor_build_list_page); 0x0F on the 3 files")]];
@@ -191,7 +194,7 @@ fn craftMatReqName(ref auto e) {
 
 // a crafting table ends at an entry whose type byte is 0xFF
 struct CraftMatTable {
-    CraftMatReq entry [ while (std::mem::read_signed($, 1) != -1)] [[inline]];
+    CraftMatReq recipes [ while (std::mem::read_signed($, 1) != -1)] [[inline, comment("(was entry)")]];
 };
 
 MWUpgradePath mwUpgradePath[equipmentCounts.numMeleeW]  @ header.ptrs.meleeWeaponUpgradePath;
@@ -223,7 +226,7 @@ struct ArmorDefenseCoefRow {
 ArmorDefenseCoefRow armorDefenseCoefs[32] @ header.ptrs.armorDefenseCoefs [[name("Armor Defense Upgrade Coefficients")]];
 
 // Armor slot upgrades (header 0xBC; Get_Armor_slot_eq, Get_Armor_slot_eq_base, and
-// FUN_10baac70 = Wii U Get_Armor_slot for Partnyaa armor from mhfgao): slots = min(baseSlots +
+// Get_Armor_slot (0x10BAAC70) = Wii U Get_Armor_slot for Partnyaa armor from mhfgao): slots = min(baseSlots +
 // slotsByLevel[min(level, 6)] of row min(slotUpgradeRow, 15), maxSlots). No count:
 // 16 rows (the code clamp; 112 of the 128 bytes before the next table).
 struct ArmorSlotUpgradeRow {
@@ -233,10 +236,10 @@ struct ArmorSlotUpgradeRow {
 ArmorSlotUpgradeRow armorSlotUpgrades[16] @ header.ptrs.armorSlotUpgrades [[name("Armor Slot Upgrades")]];
 
 // [mhfo-hd.dll + 0xaf47ed] an armor part's UpgradeID (+0x28) picks a list (ZZ: 4855)
-ptVar<GenericAUpgrade> armorUpgrades[while(std::mem::read_unsigned($,4))] @ header.ptrs.armorUpgradeMats;
-SigilTowerTable sigilTowerTable[while(std::mem::read_unsigned($, 2))]     @ header.ptrs.SigilTowerForging    [[name("Sigil Tower Forging Data")]];
+ptVar<ArmorUpgradeMaterialList> armorUpgrades[while(std::mem::read_unsigned($,4))] @ header.ptrs.armorUpgradeMats;
+TowerSigilRecipe towerSigilRecipes[while(std::mem::read_unsigned($, 2))]   @ header.ptrs.SigilTowerForging    [[name("Sigil Tower Forging Data"), comment("(was sigilTowerTable) Tower sigil shop (天封印生産): tower_seal_craft_fill_recipes lists the rows passing craft_recipe_unlock_flags_ok, 7 a page; price = the item's buyPrice / 2 (zenny, or Gz), paid by tower_seal_craft_execute (0x1058DE00); read live, nothing from the server (tower_saf_guard_sigil.md)")]];
 CraftMatTable towerArmorCraftingTable                                     @ header.ptrs.armorTowerForging    [[name("Tower Armor Forging Data")]];
-CraftMatTable towerWeaponCraftingTable                                    @ header.ptrs.weaponTowerForging   [[name("Tower Weapon Forging Data")]];
+CraftMatTable towerWeaponCraftingTable                                    @ header.ptrs.weaponTowerForging   [[name("Tower Weapon Forging Data"), comment("GetbukiSeisanTbl case 3 (63 rows): price Get_equip_price / 2, created by tower_felyne_weapon_create_execute (0x105A3A00) (tower.md)")]];
 CraftMatTable premiumWeaponCraftingTable                                  @ header.ptrs.weaponSpecialForging [[name("Premium Weapon Forging Data"), comment("GetbukiSeisanTbl category 2: menu entry pSmithyMenuTexts[0x69] Premium Weapons")]];
 CraftMatTable armorGCraftingTable                                         @ header.ptrs.armorGRForging       [[name("G-Rank Armor Forging Data")]];
 CraftMatTable weaponGCraftingTable                                        @ header.ptrs.weaponGRForging      [[name("G-Rank Weapon Forging Data")]];
@@ -250,9 +253,10 @@ CraftMatTable armorCraftingTable                                          @ head
 CraftMatTable weaponCraftingTable                                         @ header.ptrs.weaponForging        [[name("Weapon Forging Data")]];
 
 
-struct DecoShop {
+// One recipe of a decoration shop (was DecoShop)
+struct DecoShopRecipe {
     u16 decoItemID       [[format("getItemName"), comment("0 ends the list")]];
-    u8 searchFlag        [[comment("0 in both deco shops; tested only by the cuff search filter FUN_1056CD70 (called with 1 from FUN_1054F090)")]];
+    u8 searchFlag        [[comment("0 in both deco shops; tested only by the cuff search filter craft_recipe_search_filter_ok (0x1056CD70) (called with 1 from k03_check_decoData_search, 0x1054F090)")]];
     u8 category          [[comment("G-rank deco shop tab: deco_shop_build_grank_recipe_list keeps rows equal to the selected tab; 0 in the normal deco shop")]];
     u16 ItemID1          [[format("getItemName")]];
     u8 ItemQty1;
@@ -288,7 +292,7 @@ struct TowerG50WeaponParams {
     u8  elementValue [[comment("get_tower_g50_element_value: the element value of weapon_element_status_affinity_value; the element type comes from the weapon")]];
     u8  statusValue [[comment("get_tower_g50_status_value: the status value, used when the weapon has a status below Blast; the type comes from the weapon")]];
     u8  gunlanceShell [[comment("get_tower_g50_gunlance_shell: read from the Gunlance table only, shell type + level x 3 (then + the shell sigil level); no reader in the other tables")]];
-    u16 visualEffect [[comment("get_tower_g50_visual_effect: replaces the weapon's visualEffects for G class weapons (weapon_effect_init), a row of weaponEffectSets (header 0x280)")]];
+    u16 visualEffect [[comment("get_tower_g50_visual_effect: replaces the weapon's visualEffects for G class weapons (weapon_effect_init), a row of gearSpriteSets (header 0x280)")]];
     u8  unk0C [[comment("0, 3, 5, 10, 20, 30, 50, 60, 70 or 100 on the 3 files (3 only in the Tonfa and Switch Axe F tables); no reader found")]];
     u8  gPlateUseSlotMax [[comment("getGPlateUseSlotMax: usable G sigil slots (2 or 3; 0 in some Switch Axe F rows)")]];
     u16 upgradePath;
@@ -318,18 +322,18 @@ TowerG50LevelListPtr towerG50TonfaParams[130] @ header.ptrs.Tonfa_Params_pointer
 TowerG50LevelListPtr towerG50SwitchAxeParams[130] @ header.ptrs.SwitchAxe_Params [[name("Tower/G50 Params - Switch Axe F"), comment("Index = TowerParamId")]];
 TowerG50LevelListPtr towerG50MagnetSpikeParams[130] @ header.ptrs.Magnetspike_params_pointer [[name("Tower/G50 Params - Magnet Spike"), comment("Index = TowerParamId")]];
 
-DecoShop decoShop[while(std::mem::read_unsigned($, 2) != 0)]     @ header.ptrs.DecoShop;
-DecoShop grankDecoShop[while(std::mem::read_unsigned($, 2) != 0)] @ header.ptrs.GrankDecoShop;
+DecoShopRecipe decoShop[while(std::mem::read_unsigned($, 2) != 0)]     @ header.ptrs.DecoShop;
+DecoShopRecipe grankDecoShop[while(std::mem::read_unsigned($, 2) != 0)] @ header.ptrs.GrankDecoShop;
 // Cuff crafting (header 0x2C0, G rank 0x750; cuff_crafting_get_recipe_by_index): one index runs
 // through both tables, important numbers +0xAE rows then +0x2A2 rows (each count includes the
 // zero end row); a list stops at cuffItemID 0.
 struct CuffRecipe {
     u16 cuffItemID       [[format("getItemName")]];
     u8  unk02            [[comment("0 or 1; no reader found")]];
-    u8  category         [[comment("Row shows when category = DAT_1ee26f32 + 1 (+ 7 when DAT_1ee2af64, + 9 when DAT_1ee2af66), all rows when DAT_1ee269ed = 2 (FUN_1054ec70)")]];
+    u8  category         [[comment("Row shows when category = DAT_1ee26f32 + 1 (+ 7 when DAT_1ee2af64, + 9 when DAT_1ee2af66), all rows when DAT_1ee269ed = 2 (cuff_recipe_category_matches (0x1054EC70))")]];
     u16 ItemID1          [[format("getItemName")]];
     u8  ItemQty1;
-    u8  ItemUnlockFlag1  [[comment("Seisan_flag_ck id: when it passes, the row shows only once this material is owned (FUN_1054ede0)")]];
+    u8  ItemUnlockFlag1  [[comment("Seisan_flag_ck id: when it passes, the row shows only once this material is owned (cuff_recipe_is_listed (0x1054EDE0))")]];
     u16 ItemID2          [[format("getItemName")]];
     u8  ItemQty2;
     u8  ItemUnlockFlag2;
@@ -352,12 +356,12 @@ CuffRecipe grankCuffCrafting[importantNums.numGCuffRecipes] @ header.ptrs.GrankC
 // their work byte +0x1BF) forge lists, 1 lists only them. Ends with
 // an id of 0. 597 rows on the EN, JP and rain files.
 struct ForgeSeparateEquipment {
-    u32 kind [[format("getEquipType")]];
-    u32 id;
+    u32 equipType [[format("getEquipType"), comment("(was kind)")]];
+    u32 equipId [[comment("(was id)")]];
 } [[format("forgeSeparateEquipmentName")]];
 
 fn forgeSeparateEquipmentName(ref auto e) {
-    return std::format("{} | {}", getEquipType(e.kind), getEquipKindName(e.kind, e.id));
+    return std::format("{} | {}", getEquipType(e.equipType), getEquipKindName(e.equipType, e.equipId));
 };
 
 ForgeSeparateEquipment forgeSeparateList[while(std::mem::read_unsigned($ + 4, 4) != 0)] @ header.ptrs.forgeSeparateList [[name("Forge Separate List")]];
@@ -375,18 +379,18 @@ ForgeSeparateEquipment forgeSeparateList[while(std::mem::read_unsigned($ + 4, 4)
 // writer found), only listed equipment shows. forge_list_draw_rank_icons draws
 // icon 0x1C5 on listed equipment, 0x1C9 on the server's trend weapons
 // (GetTrendWeapon, forge_trend_weapon_check), 0x1C4 for both with flag 4.
-// A list ends at an entry whose kind is -1.
+// A list ends at an entry whose equipType is -1.
 // =======================
 
 struct ForgeRankEquip {
-    u16 id;
-    s8 kind [[format("getEquipType")]];
+    u16 equipId [[comment("(was id)")]];
+    s8 equipType [[format("getEquipType"), comment("(was kind)")]];
     u8 unk03 [[comment("No reader; values 1 x177, 0 x16")]];
 } [[format("forgeRankEquipName")]];
 
 fn forgeRankEquipName(ref auto e) {
-    if (e.kind < 0) return "end";
-    return getEquipKindName(e.kind, e.id);
+    if (e.equipType < 0) return "end";
+    return getEquipKindName(e.equipType, e.equipId);
 };
 
 struct ForgeRankList {

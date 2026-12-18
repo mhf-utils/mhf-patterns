@@ -48,12 +48,12 @@ u8 carveFailChances[importantNums.numCarveFailChances] @ header.ptrs.carveFailCh
 
 struct MachaPotReward {
     u16 itemID [[format("getItemName")]];
-    u16 number;
+    u16 number [[comment("Not read by tsubo_item_get: one item is given (1 on every row; meowka_pot.md)")]];
 };
 
 // 6 rewards per set; the list of sets ends at a null pointer (ZZ: 33 sets)
 struct MachaPotSet {
-    MachaPotReward rewards[6] [[inline]];
+    MachaPotReward rewards[6] [[inline, comment("By the pot's age (tsubo_level_get, QuestWork +0x1E4 against 9000 / 18000 / 27000 / 36000 / 54000 frames): < 5 min white, 5-10 purple, 10-15 blue, 15-20 green, 20-30 yellow, >= 30 red (meowka_pot.md)")]];
 };
 
 ptVar<MachaPotSet> machaPotRewards[while (std::mem::read_unsigned($, 4) != 0)]
@@ -97,23 +97,23 @@ HC_Carve HCCarves[while(std::mem::read_signed($,2)!=-1)] @ header.ptrs.carveHCIt
 // drops, 8 carve_roll_item_zenith; for a locked Zenith (road_spawn_is_locked_zenith)
 // kind 8 is skipped and its chance added to kind 2. All chances 0: the
 // default reward (get_normal_item).
-struct CarveKindEntry {
-    u16 minRank;
+struct CarveKindRankRange {
+    u16 minRank [[comment("carve_kind_roll: this range runs to the next range's minRank - 1 (type was CarveKindEntry)")]];
     padding[2];
     u8 chances[16] [[comment("Percent by carve kind")]];
 };
 
-struct CarveKindBlock {
-    CarveKindEntry entries[8];
+struct CarveKindRankRanges {
+    CarveKindRankRange ranges[8] [[comment("Rank ranges of one rank system (type was CarveKindBlock, field entries)")]];
 };
 
 struct CarveKindChances {
     u16 monster [[format("fmtMonsterIdU16")]];
     padding[2];
-    CarveKindBlock hr;
-    CarveKindBlock secretBook;
-    CarveKindBlock gRank;
-    CarveKindBlock gSecretBook;
+    CarveKindRankRanges hr;
+    CarveKindRankRanges secretBook;
+    CarveKindRankRanges gRank;
+    CarveKindRankRanges gSecretBook;
 };
 
 CarveKindChances carveKindChances[importantNums.numCarveKindChanceMonsters] @ header.ptrs.carveKindChances [[name("Carve Kind Chances")]];

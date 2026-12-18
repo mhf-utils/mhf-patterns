@@ -2,7 +2,7 @@
 
 #include <std/core.pat>
 #include <std/mem.pat>
-#include <mhfpac/utils/core.pat>
+#include <mhfpac/utils/reads_counts_arrays.pat>
 
 struct CStr {
     char s[while(std::mem::read_unsigned($, 1) != 0)];
@@ -24,40 +24,47 @@ fn fmt_str(ref Str x) {
     return "";
 };
 
-struct StrList {
-    Str e[while(rd32($) != 0)];
+// A list of texts ended by a 0 pointer; the game reads it by index (was StrList)
+struct TextList {
+    Str texts[while(rd32($) != 0)] [[comment("(was e)")]];
     u32 end;
 };
 
-struct StrListRef {
+// was StrListRef
+struct TextListRef {
     if (valid(rd32($)))
-        StrList *list : u32;
+        TextList *textList : u32 [[comment("(was list)")]];
     else
         u32 none;
 };
 
-struct Group {
-    StrListRef e[while(rd32($) != 0)];
+// A list of TextList pointers ended by a 0 pointer (was Group)
+struct TextListGroup {
+    TextListRef textLists[while(rd32($) != 0)] [[comment("(was e)")]];
     u32 end;
 };
 
-struct GroupRef {
+// was GroupRef
+struct TextListGroupRef {
     if (valid(rd32($)))
-        Group *group : u32;
+        TextListGroup *textListGroup : u32 [[comment("(was group)")]];
     else
         u32 none;
 };
 
-struct Group3 {
-    GroupRef e[while(rd32($) != 0)];
+// A list of TextListGroup pointers ended by a 0 pointer (was Group3)
+struct TextListGroupList {
+    TextListGroupRef textListGroups[while(rd32($) != 0)] [[comment("(was e)")]];
     u32 end;
 };
 
-struct StrRow<auto N> {
-    Str e[N];
+// N texts read together (was StrRow)
+struct TextRow<auto N> {
+    Str texts[N] [[comment("(was e)")]];
 };
 
-struct StrRows<auto N> {
-    StrRow<N> r[while(rd32($) != 0)];
+// Rows of N texts ended by a row starting with a 0 pointer (was StrRows)
+struct TextRows<auto N> {
+    TextRow<N> textRows[while(rd32($) != 0)] [[comment("(was r)")]];
     u32 end;
 };

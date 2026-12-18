@@ -60,7 +60,7 @@ struct TranscendDepth {
     TranscendEffect effectAgain;
     TranscendValue values[4];
     s32 expToReach              [[comment("Signed compare (transcend_set_exp JL)")]];
-    u16 minTowerRank;
+    u16 minTowerRank            [[comment("Compared with the Tower Rank (GameWork +0x3348); too low: 「タワーランクが足りません」 and transcend_set_exp stops (0 on every ZZ row; transcend.md)")]];
     u8  riteName                [[comment("1 Attack Rite, 2 Defense Rite")]];
     u8  minItemCount            [[comment("Of the next depth row (transcend_next_min_item_count): an upgrade item is offered / used only when the player owns at least this many (pouch + box + storage); 0xFF at max depth")]];
     ItemId upgradeItems[4];
@@ -88,7 +88,7 @@ struct TranscendQuestGain {
     u16 rankMax;
     TranscendQuestKind questKind;
     padding[1];
-    u16 questLevelMin;
+    u16 questLevelMin           [[comment("Quest +0x4E, or the G star level (quest_star_level_get) (transcend.md)")]];
     u16 questLevelMax;
     u8  attackChance            [[comment("Percent: rand % 100 below it gives the Attack EXP (byte compare, transcend_quest_clear_upgrade)")]];
     padding[1];

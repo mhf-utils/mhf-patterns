@@ -31,7 +31,7 @@
 // and one of descriptions per slot, important numbers + 0x126 to + 0x12E rows
 // each (the name and description lists have their own counts, + 0x130 to + 0x142,
 // the same values). The list draw (goocoo_accessory_list_draw) prints name [row]
-// and sends description [row] to the description box (FUN_10B70CF0).
+// and sends description [row] to the description box (gFontPrint (0x10B70CF0)).
 // The clothing menu tabs (DLL u32 table 0x118E1500: 2, 3, 4, 0, 5) are
 // hats, masks, bags, clothes, tails; goocoo_accessory_tab_update copies the
 // slot's count and three tables into the menu work and
@@ -48,9 +48,9 @@ struct GoocooAccessory {
     u16 unk00 [[comment("The row number; no reader")]];
     s16 model [[comment("npc\\n37<slot letter><model>.bin; -1: none")]];
     u8 unk04 [[comment("1 clothes, 0 hat, 2 mask, 3 bag, 4 tail on every row; no reader")]];
-    u8 iconColor [[comment("List icon colour (FUN_1079B800): index of the DLL colour table 0x11882C60, the item iconColor palette")]];
+    u8 iconColor [[comment("List icon colour (goocoo_accessory_list_draw, 0x1079B800): index of the DLL colour table 0x11882C60, the item iconColor palette")]];
     u8 series [[comment("0: always listed; n: listed when clothing series n is unlocked (header 0x400); 255 on one hat: never")]];
-    u8 drawHair [[comment("Hats only: enableDrawDuckHair (Wii U twin) returns it != 0 for the model setup FUN_10658530")]];
+    u8 drawHair [[comment("Hats only: enableDrawDuckHair (Wii U twin) returns it != 0 for the model setup lb_check_npc_material (0x10658530)")]];
     u32 unk08 [[comment("1 on 4 rows of each slot; no reader")]];
 };
 
@@ -123,11 +123,11 @@ GoocooEggCare goocooEggCare[importantNums.numGoocooEggCare] @ header.ptrs.goocoo
 
 // Trust parameters (header 0x478, important numbers + 0x180 = 7 s16, one
 // struct; Wii U slot 0x4A0). Trust is profile +0x26; every reader compares
-// signed. getDuckFriendlyNow (FUN_10791960) is the trust with the pending
+// signed. getDuckFriendlyNow (0x10791960) is the trust with the pending
 // daily change applied, held to [trustMin, trustMax], not stored.
 struct GoocooTrustParams {
     s16 trustMin [[comment("updateDuckFriendly, getDuckFriendlyNow, Wii U addFriendly")]];
-    s16 trustMax [[comment("Same readers; updateDuckFriendly calls FUN_108F2320(0xB7) when the trust reaches it")]];
+    s16 trustMax [[comment("Same readers; updateDuckFriendly calls save_unlock_bit_first_set_notify (0x108F2320) with 0xB7 when the trust reaches it")]];
     s16 leaveTrust [[comment("No HD reader. Wii U checkDuckStateLeave: the Goocoo can leave when getDuckFriendlyNow <= this")]];
     s16 feedReactLow [[comment("moveEventFarmDuckFeedCheck: food trust <= this, event step 0x1C")]];
     s16 feedReactHigh [[comment("Food trust above feedReactLow: below this step 0x1E, else step 0x1D")]];
@@ -140,8 +140,8 @@ GoocooTrustParams goocooTrustParams @ header.ptrs.goocooTrustParams [[name("Gooc
 // Care trust (header 0x47C, Wii U slot 0x4A4; Wii U updateDuckCare /
 // updateDuckDay / updateDuckFriendly / getDuckFriendlyNow). Index = care code,
 // profile +0x2D: 1 feed (moveEventFarmDuckFeedCheck), 2 put down after a carry
-// (FUN_10795B00), 3 house-sitting choice set (moveEventFarmDuckBoardSetStay), 4 item from the
-// Goocoo (FUN_10794310, FUN_10775BF0), 5 FUN_10797E40 (Wii U
+// (moveEventFarmDuckLiftDownInitialize, 0x10795B00), 3 house-sitting choice set (moveEventFarmDuckBoardSetStay), 4 item from the
+// Goocoo (moveEventFarmDuckGetItemInitialize (0x10794310), FUN_10775BF0), 5 moveEventFarmDuckAway2ndNoEvent (0x10797E40) (Wii U
 // moveEventFarmDuckAway2ndNoEvent); no code sets 6. A new code replaces the kept
 // one when none is kept or its value is higher (updateDuckCare, updateDuckCare,
 // or inline). At the first day change (updateDuckDay, updateDuckDay) the kept
@@ -227,9 +227,9 @@ GoocooSitMoodItem goocooSitMoodItems[importantNums.numGoocooSitMoodItems] @ head
 // Remodelling: the beds, pools and grounds (Wii U "Mat"), their names and
 // texts, the series names and the cost of each series. The chosen row of
 // area part 0 ground / 1 bed / 2 pool is save pad_0x21327[0x190D + part] (Wii U
-// getFarmDuckAreaSetIndex, HD FUN_10783F10). The menu (FUN_1079BE70) copies
+// getFarmDuckAreaSetIndex, HD 0x10783F10). The menu (goocoo_remodel_tab_update (0x1079BE70)) copies
 // the part's count, rows, names and texts into the menu work +0x30 ... +0x3C
-// like the accessory menu; FUN_1079BCF0 lists, 8 a page, the rows whose
+// like the accessory menu; goocoo_remodel_list_build (0x1079BCF0) lists, 8 a page, the rows whose
 // series is 0 or whose bit series - 1 of save ctx 0x1FE59 is set (the
 // convention of the accessories' 0x1FE5C).
 // =======================
@@ -238,7 +238,7 @@ struct GoocooRemodelPiece {
     u16 unk00 [[comment("The row number; no reader")]];
     u16 nsoId [[comment("Farm object NSO id - 1000 (Wii U getFarmDuckNsoId); getStateFarmAreaBed / Pool / Mat and executeAreaPartGimmick test fixed values")]];
     u8  unk04 [[comment("0 bed, 1 pool, 2 ground on every row; no reader")]];
-    u8  iconColor [[comment("List icon colour (FUN_1079C7D0): index of the DLL colour table 0x11882C60, the item iconColor palette")]];
+    u8  iconColor [[comment("List icon colour (goocoo_remodel_list_draw (0x1079C7D0)): index of the DLL colour table 0x11882C60, the item iconColor palette")]];
     u8  series [[comment("0: always listed; n: listed when bit n - 1 of save ctx 0x1FE59 is set (n < 25)")]];
     u8  unk07 [[comment("0 on every row; no reader")]];
     u32 unk08 [[comment("0 on every row; no reader")]];
@@ -255,10 +255,10 @@ s32p goocooPoolTexts[importantNums.numGoocooPoolTexts] @ header.ptrs.goocooPoolT
 s32p goocooGroundTexts[importantNums.numGoocooGroundTexts] @ header.ptrs.goocooGroundTexts [[name("Goocoo Ground Texts")]];
 // Remodel series names (header 0x470): name n = remodel series n (the pieces'
 // series byte; 0 = the basic series), cost row n - 1 of header 0x49C.
-// goocoo_clothing_series_list_build (FUN_1064C500), remodel mode (work +0xB3A
+// goocoo_clothing_series_list_build (0x1064C500), remodel mode (work +0xB3A
 // = 1), lists name 0 when goocoo_farm_flag_test(0) and name n (n up to
 // important numbers + 0x190) when bit n - 1 (below 24) of save ctx 0x1FE59 is
-// set, 10 a page. FUN_10782750 / moveEventFarmCareCatPointMakeAreaPartInitialize (Wii U
+// set, 10 a page. moveEventFarmCareCatItemMakeAreaPartInitialize (0x10782750) / moveEventFarmCareCatPointMakeAreaPartInitialize (Wii U
 // moveEventFarmCareCatItemMakeAreaPartInitialize / PointMakeAreaPartInitialize)
 // list name n + 1 for each series n not yet owned whose cost is an item / Tore
 // points.
@@ -361,8 +361,8 @@ ItemId goocooPotSoups[3] @ header.ptrs.goocooPotSoups [[name("Goocoo Pot Soups")
 // numbers + 0x144
 // names (= + 0x18E numGoocooClothesCosts + 1, the readers' bound; cost row i is
 // series i + 1). Get_prize_name (Get_prize_name) case 0x12 returns name [id].
-// The Goocoo clothing menu (FUN_1064C500) lists
-// name 0 when FUN_1078FA10(0) (a bit of DLL table 0x118E19AC for the farm
+// The Goocoo clothing menu (goocoo_clothing_series_list_build, 0x1064C500) lists
+// name 0 when goocoo_farm_flag_test(0) (0x1078FA10) (a bit of DLL table 0x118E19AC for the farm
 // stage) is set and name i when bit i - 1 of save +0x1FE5C is set, 10 per page.
 struct GoocooClothingSeriesName {
     std::string::NullString *name : u32;
@@ -391,7 +391,7 @@ struct GoocooFarmTimers {
 GoocooFarmTimers goocooFarmTimers @ header.ptrs.goocooFarmTimers [[name("Goocoo Farm Timers")]];
 
 // Goocoo farm harvests (header 0x4C8, lotsAreaDropItem): what a farm
-// timer firing places (executeAreaPartGimmick -> FUN_1078DD70). 4 farms
+// timer firing places (executeAreaPartGimmick -> setTalkDropItemFixSlot (0x1078DD70)). 4 farms
 // (timers 0-3; the items are fish, mushrooms, honey and husks, bugs) x 5 rank
 // bands: from the HR thresholds (hr_rank_threshold_table) bands 1-2 -> 0,
 // 3-4 -> 1, 5 -> 2, 6-7 -> 3; G rank -> 4. A row is drawn by weight; an item

@@ -126,7 +126,7 @@ BulletSet bulletSets[44] @ header.ptrs.BulletSets [[name("Bullet Sets")]];
 // Evolution gun extra ammo (header 0x520, gun_extra_ammo_allowed): for a
 // light or heavy bowgun, an item listed on the row of the equipped gun can be
 // loaded whatever the gun's ammo table says (gunner_find_next_usable_ammo_or_coating_index,
-// bowgun_ammo_item_is_usable, FUN_106FD260). The check runs only when
+// bowgun_ammo_item_is_usable, Lb_Bullet_use_chk). The check runs only when
 // get_equiptype_or_ammo_type(1) is set: the gun has equip type bit 4 or
 // weapon type bit 0x400, and byte +5 of the equipment entry is 1-100.
 // Rows are found by a binary search on gun; the rows are not sorted, so on
@@ -286,8 +286,8 @@ WeaponPos weaponPosByReach[8] @ header.ptrs.weaponPosByReach [[name("Weapon Posi
 // Shooter, Suzaku Fire Bow, Starry Sky Bow... on ZZ); a model not listed uses
 // row 0. A 0x57C column is an index in the material table (0x8C bytes each)
 // of the common render resource (DAT_1ED7D6A0 + 0x30), picked by the reader:
-// column 0 by the arrow shell (kind 24) draw FUN_11266EE0, columns 1 and 2 by
-// the two FUN_10B7FA70 draws (FUN_10B7F510), column 3 by
+// column 0 by the arrow shell (kind 24) draw bow_arrow_shell_draw, columns 1 and 2 by
+// the two FUN_10B7FA70 draws (pl_bow_part_model_bone_draw), column 3 by
 // shell_atk_tbl_1162AFA8_i_b (shell work + 0x2C4), column 4 by
 // shell_atk_tbl_1162AFA8_i_c (replaces shell work + 0x2C4 when not 0).
 // Rows 0 to 9: 9 is the largest row of 0x580.
@@ -636,8 +636,8 @@ u8 originArmorAttackAdd[8] @ header.ptrs.originArmorAttackAdd [[name("Origin Arm
 // the player needs; no matching row = row 0. HD: the skill up holds when this
 // check passes or a piece with armor flag 0x8000 or 0x10000 is worn or id 2 is
 // in the 15 skill context slots (player_hp_threshold_skill_condition_is_active,
-// FUN_1097B2E0; in town any G piece is enough), then Pl_G_Armor_skill_get raises
-// the active skills (FUN_1097B2E0, skills_sync_to_savedata; Wii U Pl_Skill_ck).
+// skill_active_list_compute; in town any G piece is enough), then Pl_G_Armor_skill_get raises
+// the active skills (skill_active_list_compute, skills_sync_to_savedata; Wii U Pl_Skill_ck).
 struct GousyuSkillUpCondition {
     s32 gousyuArmorCount;
     s32 gousyuFxArmorCount;
@@ -664,7 +664,7 @@ u16 gousyuSkillUpSkillTypesEnd @ addressof(gousyuSkillUpSkillTypes) + sizeof(gou
 // (weapon_actions.hexpat), read by weapon_just_action_check (0x10A68690) the way
 // weapon_action_cancel_check reads a cancel, but its conditions test the
 // player's motion id instead of the action step: input inputId pressed
-// inside window A, then nextActType starts inside window B.
+// inside window A (inputWindow), then nextActType starts inside window B (switchWindow).
 // =======================
 
 struct JustActionCondition {
@@ -679,11 +679,11 @@ struct JustActionRow {
     u16 minStep;
     u16 inputId;
     u16 groupBit;
-    JustActionCondition windowAOpen;
-    JustActionCondition windowAClose;
+    JustActionCondition inputWindowOpen [[comment("The input must come while this window is open (was windowAOpen; bowgun.md)")]];
+    JustActionCondition inputWindowClose [[comment("(was windowAClose)")]];
     u16 nextActType;
-    JustActionCondition windowBOpen;
-    JustActionCondition windowBClose;
+    JustActionCondition switchWindowOpen [[comment("nextActType starts inside this window (was windowBOpen)")]];
+    JustActionCondition switchWindowClose [[comment("(was windowBClose)")]];
 };
 
 struct JustReloadList {
@@ -949,11 +949,11 @@ struct EvadeDistanceF {
 };
 
 struct BowgunConstants {
-    u16 bowgunGaugeMax @ weaponConstantsBase + 0x000 [[comment("+0x0 bowgun gauge (SkillWork +0x1C0; player_skill_work_get returns gSkillWorks[slot]) max: FUN_1027D6F0 caps it, FUN_10284320 stores it in SkillWork +0x1C2")]];
-    u16 bowgunGaugeCost @ weaponConstantsBase + 0x002 [[comment("+0x2 gauge spent per use: bowgun_event_handler event 0x10; FUN_102806F0 / FUN_102850C0 / FUN_10287560 need gauge >= it")]];
+    u16 bowgunGaugeMax @ weaponConstantsBase + 0x000 [[comment("+0x0 bowgun gauge (SkillWork +0x1C0; player_skill_work_get returns gSkillWorks[slot]) max: hbg_shot_gauge_gain_apply caps it, FUN_10284320 stores it in SkillWork +0x1C2")]];
+    u16 bowgunGaugeCost @ weaponConstantsBase + 0x002 [[comment("+0x2 gauge spent per use: bowgun_event_handler event 0x10; bowgun_just_action_condition_eval / bowgun_drawn_input_select_idle / FUN_10287560 need gauge >= it")]];
     u32 bowgunGaugeHudColor @ weaponConstantsBase + 0x004 [[comment("+0x4 FUN_1095E220 -> FUN_1095E190(0x68, 0x34, it, bowgunGaugeMax): colour of the bowgun gauge HUD (ARGB 0xFF89DFEC)")]];
     u16 bowgunGaugeBurstFrames @ weaponConstantsBase + 0x008 [[comment("+0x8 FUN_10284320 (gauge burst, motion 0x5C6): frames of the action; the shown gauge drains with it")]];
-    u16 bowgunGaugeBurstShotInterval @ weaponConstantsBase + 0x00a [[comment("+0xa FUN_10284320: one shot (FUN_1027DBE0) every this many frames of the burst")]];
+    u16 bowgunGaugeBurstShotInterval @ weaponConstantsBase + 0x00a [[comment("+0xa FUN_10284320: one shot (BootShell) every this many frames of the burst")]];
     u16 bowgunGaugeBurstFxFrames @ weaponConstantsBase + 0x010 [[comment("+0x10 frames over which the burst effect scales in (FUN_10284320, FUN_102841E0, FUN_10284260)")]];
     u8 gap012[2] @ weaponConstantsBase + 0x012 [[comment("+0x12 no direct reader found")]];
     float bowgunHopStartFrame @ weaponConstantsBase + 0x014 [[comment("+0x14 FUN_10282FC0 (bowgun_act_update): the hop moves from this motion frame")]];
@@ -982,12 +982,12 @@ struct CommonWeaponConstants {
     float techTier4MotionSpeed @ weaponConstantsBase + 0x0a8 [[comment("+0xa8 every weapon (341 readers): motion speed (pw +0xC24) x it when weapon_tech_get_tier(class) == 4")]];
     float statusBit4000HitMult @ weaponConstantsBase + 0x0f4 [[comment("+0xf4 FUN_108C16A0 (on_hit_effects_dispatch): returns it when SkillWork +0x714 bit 0x4000 is set, else 1.0")]];
     float statusAttackUpMult @ weaponConstantsBase + 0x0f8 [[comment("+0xf8 player_status_attack_multiplier: status x it with Status Attack Up (0x47)")]];
-    u16 style3HitCounterMax @ weaponConstantsBase + 0x0fe [[comment("+0xfe weapon style 3 (pw +0xD42): SkillWork +0x1C0 gains 1 per hit up to it (FUN_102E0EE0, on_hit_effects_dispatch); FUN_102D7AC0 (Hunting Horn) needs it full; the sharpness HUD tints toward style3HudTint until then (FUN_1095C990)")]];
+    u16 style3HitCounterMax @ weaponConstantsBase + 0x0fe [[comment("+0xfe weapon style 3 (pw +0xD42): SkillWork +0x1C0 gains 1 per hit up to it (weapon_style3_hit_counter_add, on_hit_effects_dispatch); armWe08BasicAtack (Hunting Horn) needs it full; the sharpness HUD tints toward style3HudTint until then (ui_draw_sharpness_hud_bar)")]];
     u8 style3HudTintR @ weaponConstantsBase + 0x100 [[comment("+0x100 FUN_1095C8C0: tint red")]];
     u8 style3HudTintG @ weaponConstantsBase + 0x101 [[comment("+0x101 tint green")]];
     u8 style3HudTintB @ weaponConstantsBase + 0x102 [[comment("+0x102 tint blue")]];
     u8 gap103[1] @ weaponConstantsBase + 0x103 [[comment("+0x103 no direct reader found")]];
-    u16 style3HudPulseFrames @ weaponConstantsBase + 0x104 [[comment("+0x104 FUN_1095C990: once the counter is full the HUD pulses with this period")]];
+    u16 style3HudPulseFrames @ weaponConstantsBase + 0x104 [[comment("+0x104 ui_draw_sharpness_hud_bar: once the counter is full the HUD pulses with this period")]];
     u8 gap106[2] @ weaponConstantsBase + 0x106 [[comment("+0x106 no direct reader found")]];
     s16 hitValueAddNoElement @ weaponConstantsBase + 0x124 [[comment("+0x124 weapon_action_update_frame: added to the hit value +0x6C when the hit has no element; see hitValueAddEffect23")]];
     s16 hitValueAddEffect23 @ weaponConstantsBase + 0x126 [[comment("+0x126 same, when hit +0x84 is 0x23")]];
@@ -1008,7 +1008,7 @@ struct LanceConstants {
 LanceConstants lanceConstants @ header.ptrs.weaponConstants [[name("Lance Constants")]];
 
 struct SnsConstants {
-    EvadeDistanceF snsExEvadeDistance[2] @ weaponConstantsBase + 0x078 [[comment("+0x78 FUN_102ABD10 (sns_act_dispatch_extreme), two moves")]];
+    EvadeDistanceF snsExEvadeDistance[2] @ weaponConstantsBase + 0x078 [[comment("+0x78 sns_ex_evade_extra_distance_update (sns_act_dispatch_extreme), two moves")]];
 };
 
 SnsConstants snsConstants @ header.ptrs.weaponConstants [[name("Sword and Shield Constants")]];
@@ -1023,15 +1023,15 @@ struct DualBladesConstants {
     u16 dsGaugeGainPerHit @ weaponConstantsBase + 0x0b8 [[comment("+0xb8 on_hit_effects_dispatch: Dual Blades gauge gain per hit when the monster prmsys unk32 bit 0 is set and hit +0x2 == 0")]];
     u8 dsLifestealCapBase @ weaponConstantsBase + 0x0ba [[comment("+0xba skill_absorption: heal cap = dsLifestealCapPerTier x vampirism tier + it when player_weapon6_special_mode > 1 (0 when the hit flags +0x15C have 0x4000)")]];
     u8 dsLifestealCapPerTier @ weaponConstantsBase + 0x0bb [[comment("+0xbb same")]];
-    s8 dsTech4HitStamina @ weaponConstantsBase + 0x0bc [[comment("+0xbc FUN_111D6840 (melee hit shell, state 3): with weapon_tech_get_tier(6) == 4 and player_weapon6_special_mode != 0, a monster hit gives stamina +it (player_apply_stamina_delta_with_skills)")]];
-    s8 dsStaminaTickNum @ weaponConstantsBase + 0x0bd [[comment("+0xbd FUN_109BEE50 (from FUN_109BEEF0, FUN_10332250): per-frame stamina change for Dual Blades = it / dsStaminaTickDiv (other weapons -1)")]];
+    s8 dsTech4HitStamina @ weaponConstantsBase + 0x0bc [[comment("+0xbc melee_hit_shell_update (melee hit shell, state 3): with weapon_tech_get_tier(6) == 4 and player_weapon6_special_mode != 0, a monster hit gives stamina +it (player_apply_stamina_delta_with_skills)")]];
+    s8 dsStaminaTickNum @ weaponConstantsBase + 0x0bd [[comment("+0xbd FUN_109BEE50 (from player_common_act_sprint_update, ms_dash_update): per-frame stamina change for Dual Blades = it / dsStaminaTickDiv (other weapons -1)")]];
     s8 dsStaminaTickDiv @ weaponConstantsBase + 0x0be [[comment("+0xbe same")]];
     u8 gap0BF[1] @ weaponConstantsBase + 0x0bf [[comment("+0xbf no direct reader found")]];
-    u16 dsExCounterStart @ weaponConstantsBase + 0x0c0 [[comment("+0xc0 FUN_102B4E90 (dualblades_act_dispatch_extreme): value written to SkillWork +0x1C4")]];
+    u16 dsExCounterStart @ weaponConstantsBase + 0x0c0 [[comment("+0xc0 db_ex_sky_dance_air_update (dualblades_act_dispatch_extreme): value written to SkillWork +0x1C4")]];
     u8 gap0C2[2] @ weaponConstantsBase + 0x0c2 [[comment("+0xc2 no direct reader found")]];
     float dsExHopSpeed @ weaponConstantsBase + 0x0c4 [[comment("+0xc4 same action: horizontal speed (+0x470)")]];
     float dsExHopGravity @ weaponConstantsBase + 0x0c8 [[comment("+0xc8 same action: vertical acceleration (+0x460)")]];
-    float dsExHop2SpeedX @ weaponConstantsBase + 0x0cc [[comment("+0xcc FUN_102B5DF0 (dualblades_act_dispatch_extreme): speed +0x470")]];
+    float dsExHop2SpeedX @ weaponConstantsBase + 0x0cc [[comment("+0xcc db_ex_sky_dance_finisher_air_update (dualblades_act_dispatch_extreme): speed +0x470")]];
     float dsExHop2SpeedZ @ weaponConstantsBase + 0x0d0 [[comment("+0xd0 same: speed +0x46C")]];
     float dsExHop2Gravity @ weaponConstantsBase + 0x0d4 [[comment("+0xd4 same: vertical acceleration (+0x460)")]];
     EvadeDistanceF dsExEvadeDistance[2] @ weaponConstantsBase + 0x0d8 [[comment("+0xd8 FUN_102B65E0 (dualblades_act_dispatch_extreme), two moves")]];
@@ -1040,14 +1040,14 @@ struct DualBladesConstants {
 DualBladesConstants dualBladesConstants @ header.ptrs.weaponConstants [[name("Dual Blades Constants")]];
 
 struct LongSwordConstants {
-    u16 lsSpiritFullBuffFrames @ weaponConstantsBase + 0x0f0 [[comment("+0xf0 FUN_10A9D6A0 (ls_act_dispatch_style012): when the gauge pw +0xA12 reaches 100, an attack buff (+10, +40 with the Long Sword Active Feature, effect 2) lasts this many frames (pw +0x720)")]];
+    u16 lsSpiritFullBuffFrames @ weaponConstantsBase + 0x0f0 [[comment("+0xf0 ls_spirit_gauge_add (ls_act_dispatch_style012): when the gauge pw +0xA12 reaches 100, an attack buff (+10, +40 with the Long Sword Active Feature, effect 2) lasts this many frames (pw +0x720)")]];
     u8 gap0F2[2] @ weaponConstantsBase + 0x0f2 [[comment("+0xf2 no direct reader found")]];
 };
 
 LongSwordConstants longSwordConstants @ header.ptrs.weaponConstants [[name("Long Sword Constants")]];
 
 struct HuntingHornConstants {
-    s16 hhExSharpnessChange @ weaponConstantsBase + 0x0fc [[comment("+0xfc Hunting Horn: sharpness_consumtion_handler(it) in hh_ex_event_handler and FUN_102CF0B0 (-10 = 10 sharpness spent)")]];
+    s16 hhExSharpnessChange @ weaponConstantsBase + 0x0fc [[comment("+0xfc Hunting Horn: sharpness_consumtion_handler(it) in hh_ex_event_handler and we08_atk_onbaku_ensou (-10 = 10 sharpness spent)")]];
 };
 
 HuntingHornConstants huntingHornConstants @ header.ptrs.weaponConstants [[name("Hunting Horn Constants")]];
@@ -1060,7 +1060,7 @@ struct GunlanceConstants {
     s16 glDragonCannonCooldown @ weaponConstantsBase + 0x112 [[comment("+0x112 dragon cannon cooldown (pw +0xB24, scaled by FUN_102E23A0 with the shelling timer rates): gl_charged_shot_release_update, gl_ex_event_handler, apply_damage, player_entity_tick_hp_regen (Wii U +0xA, pl +0xACC)")]];
     s16 glSpDragonCannonFirstChargeFrames @ weaponConstantsBase + 0x114 [[comment("+0x114 gl_motion_next_act: frames of the first sp dragon cannon charge (Wii U +0xC)")]];
     s16 glSpDragonCannonChargeFrames @ weaponConstantsBase + 0x116 [[comment("+0x116 gl_motion_next_act: frames per further charge, level +0xB28 up to 8 (Wii U +0xE)")]];
-    u16 glHeatBladeFrames @ weaponConstantsBase + 0x118 [[comment("+0x118 gl_ex_event_handler event 0xF: heat blade timer (pl_frenzyTimer) and sharpness refilled (Wii U getHeatBladeTime +0x10); FUN_102E3B40, HUD")]];
+    u16 glHeatBladeFrames @ weaponConstantsBase + 0x118 [[comment("+0x118 gl_ex_event_handler event 0xF: heat blade timer (pl_frenzyTimer) and sharpness refilled (Wii U getHeatBladeTime +0x10); we09_atk_028, HUD")]];
     s16 glHeatBladeEndSharpnessCost @ weaponConstantsBase + 0x11a [[comment("+0x11a when the heat blade timer (pl_frenzyTimer) ends (player_entity_tick_hp_regen, apply_damage): sharpness is restored from pw +0xE00, then sharpness_consumtion_handler(-it)")]];
     float glExShotTimerTech4Mult @ weaponConstantsBase + 0x11c [[comment("+0x11c FUN_102E2310 (Extreme shot timer): x it with weapon_tech_get_tier(9) == 4")]];
     float glExShotTimerZenithMult @ weaponConstantsBase + 0x120 [[comment("+0x120 same: x it when skill_is_granted_by_equipped_gear")]];
@@ -1079,7 +1079,7 @@ struct GunnerConstants {
 GunnerConstants gunnerConstants @ header.ptrs.weaponConstants [[name("Gunner Shot Constants")]];
 
 struct BowConstants {
-    BowChargeRow bowChargeLevels[6] @ weaponConstantsBase + 0x21c [[comment("+0x21c by charge level (pw +0xB28, or the shot +0xD; level 4 counts as 5 when FUN_11263B00): gunner_compute_shot_ballistics_params, shell_k24_i_b (arrow), FUN_11264F80, shell24_change_atck_data")]];
+    BowChargeRow bowChargeLevels[6] @ weaponConstantsBase + 0x21c [[comment("+0x21c by charge level (pw +0xB28, or the shot +0xD; level 4 counts as 5 when bow_charge_lv4_counts_as_5): gunner_compute_shot_ballistics_params, shell_k24_i_b (arrow), FUN_11264F80, shell24_change_atck_data")]];
     u8 gap30C[80] @ weaponConstantsBase + 0x30c [[comment("+0x30c no direct reader found")]];
     float bowStatusCoatingMult[4] @ weaponConstantsBase + 0x35c [[comment("+0x35c status of a poison / paralysis / sleep coating hit x it, index = the bow's coating level for that status (bow_coating_level_get: equip +0x28 bits, 3 when +6 bit 2): shell24_change_atck_data, FUN_11267B40, weapon_init_hitbox_damage_from_params")]];
     float bowShotType1ChargeMult[4] @ weaponConstantsBase + 0x36c [[comment("+0x36c shell24_change_atck_data: damage, element and status x it, index = the shot charge level (+0xD), when the shot type (+0x1C) is 1 and pw +0xB28 < 4")]];
@@ -1142,42 +1142,42 @@ BowConstants bowConstants @ header.ptrs.weaponConstants [[name("Bow Constants")]
 struct TonfaConstants {
     s16 tonfaStyle0GaugeFrames @ weaponConstantsBase + 0x57c [[comment("+0x57c FUN_11325F30 (style 0 gauge gain): the gauge lasts this many frames at level 0 (SkillWork +0x1F0 / +0x1F4, <<12; FUN_113266D0 counts it down and empties the gauge +0x1F8 at 0), lerped to tonfaStyle0GaugeFramesMaxLevel")]];
     s16 tonfaStyle0GaugeFramesMaxLevel @ weaponConstantsBase + 0x57e [[comment("+0x57e same, at the max level")]];
-    s16 tonfaStyle0GaugeFirstLevel @ weaponConstantsBase + 0x580 [[comment("+0x580 style 0 gauge (SkillWork +0x1F8) level = (gauge - it) / tonfaStyle0GaugeLevelSize + 1 (FUN_11325F30, FUN_11325710, FUN_113266D0, HUD FUN_11343320); max = (max level - 1) x size + it (FUN_113347D0)")]];
+    s16 tonfaStyle0GaugeFirstLevel @ weaponConstantsBase + 0x580 [[comment("+0x580 style 0 gauge (SkillWork +0x1F8) level = (gauge - it) / tonfaStyle0GaugeLevelSize + 1 (FUN_11325F30, tonfa_mode_level_sync, FUN_113266D0, HUD FUN_11343320); max = (max level - 1) x size + it (FUN_113347D0)")]];
     s16 tonfaStyle0GaugeLevelSize @ weaponConstantsBase + 0x582 [[comment("+0x582 same: gauge per level; tonfa_gauge_has_levels / tonfa_gauge_spend_levels (level checks / costs) use it for style 0")]];
     s16 tonfaStyle0GaugeMaxLevel @ weaponConstantsBase + 0x584 [[comment("+0x584 tonfa_gauge_max_level: style 0 max level")]];
     s16 tonfaStyle0GaugeMaxLevelTech4 @ weaponConstantsBase + 0x586 [[comment("+0x586 same with weapon_tech_get_tier(0xB) >= 4")]];
-    s16 tonfaStyle1HitValueRate @ weaponConstantsBase + 0x588 [[comment("+0x588 tonfa_style_hit_value_scale (kind 100 shell init FUN_11204580, shell_k101_i_b): style 1 hit value (+0x6C) x it")]];
-    s16 tonfaEvent11LevelCost @ weaponConstantsBase + 0x58a [[comment("+0x58a tonfa_event_handler event 0x11: gauge levels spent (tonfa_gauge_spend_levels); FUN_11335390 (styles 1 / 3) checks the gauge holds them")]];
-    s16 tonfaGaugeLevelSize @ weaponConstantsBase + 0x58c [[comment("+0x58c styles 1 / 3: gauge per level (tonfa_gauge_has_levels, tonfa_gauge_spend_levels, FUN_11335100, FUN_113347D0, HUD FUN_11343970 / FUN_11344B50)")]];
+    s16 tonfaStyle1HitValueRate @ weaponConstantsBase + 0x588 [[comment("+0x588 tonfa_style_hit_value_scale (kind 100 shell init shell_k100_i, shell_k101_i_b): style 1 hit value (+0x6C) x it")]];
+    s16 tonfaEvent11LevelCost @ weaponConstantsBase + 0x58a [[comment("+0x58a tonfa_event_handler event 0x11: gauge levels spent (tonfa_gauge_spend_levels); tonfa_ex_evade_levels_available (styles 1 / 3) checks the gauge holds them")]];
+    s16 tonfaGaugeLevelSize @ weaponConstantsBase + 0x58c [[comment("+0x58c styles 1 / 3: gauge per level (tonfa_gauge_has_levels, tonfa_gauge_spend_levels, FUN_11335100, FUN_113347D0, HUD FUN_11343970 / tonfa_style3_gauge_hud_draw)")]];
     s16 tonfaGaugeMaxLevel @ weaponConstantsBase + 0x58e [[comment("+0x58e styles 1 / 3: max level (tonfa_gauge_max_level, FUN_11335310, FUN_11326930)")]];
-    s16 tonfaGaugeMaxLevelTech4 @ weaponConstantsBase + 0x590 [[comment("+0x590 same with weapon_tech_get_tier(0xB) >= 4 (FUN_11335290)")]];
+    s16 tonfaGaugeMaxLevelTech4 @ weaponConstantsBase + 0x590 [[comment("+0x590 same with weapon_tech_get_tier(0xB) >= 4 (tonfa_sub_gauge_max_level_tech4)")]];
     s16 tonfaStyle1Tech4GainRate @ weaponConstantsBase + 0x592 [[comment("+0x592 FUN_11325A10: style 1 main gauge gain x it with weapon_tech_get_tier(0xB) >= 4")]];
     s16 tonfaStyle1GainRate @ weaponConstantsBase + 0x594 [[comment("+0x594 FUN_11325A10 (from tonfa_gauge_gain_dispatch, param_2 = 0: on_hit_effects_dispatch hits): style 1 gauge gain = it x the hit gain")]];
     s16 tonfaStyle1EvadeGainRate @ weaponConstantsBase + 0x596 [[comment("+0x596 same for evades (param_2 = 1: hit iframe flag 0x1)")]];
-    s16 tonfaStyle1SubGaugeLevelSize @ weaponConstantsBase + 0x598 [[comment("+0x598 style 1 sub-gauge per level (FUN_11335100, FUN_11335250, FUN_11326930, FUN_11326DF0, HUD FUN_11343970 / FUN_11344B50)")]];
+    s16 tonfaStyle1SubGaugeLevelSize @ weaponConstantsBase + 0x598 [[comment("+0x598 style 1 sub-gauge per level (FUN_11335100, FUN_11335250, FUN_11326930, FUN_11326DF0, HUD FUN_11343970 / tonfa_style3_gauge_hud_draw)")]];
     s16 tonfaStyle1SubGaugeMaxLevel @ weaponConstantsBase + 0x59a [[comment("+0x59a FUN_11335310: style 1 sub-gauge max level")]];
-    s16 tonfaStyle1SubGaugeMaxLevelTech4 @ weaponConstantsBase + 0x59c [[comment("+0x59c FUN_11335290: same with weapon_tech_get_tier(0xB) >= 4")]];
+    s16 tonfaStyle1SubGaugeMaxLevelTech4 @ weaponConstantsBase + 0x59c [[comment("+0x59c tonfa_sub_gauge_max_level_tech4: same with weapon_tech_get_tier(0xB) >= 4")]];
     u8 gap59E[2] @ weaponConstantsBase + 0x59e [[comment("+0x59e no direct reader found")]];
     s16 tonfaStyle1SubGaugeFrames @ weaponConstantsBase + 0x5a0 [[comment("+0x5a0 FUN_11325A10: the sub-gauge lasts this many frames at level 0 (SkillWork +0x1FC / +0x200, <<12; FUN_11326930 counts it down and empties it at 0), lerped to tonfaStyle1SubGaugeFramesMaxLevel")]];
     s16 tonfaStyle1SubGaugeFramesMaxLevel @ weaponConstantsBase + 0x5a2 [[comment("+0x5a2 same, at the max level")]];
     s16 tonfaStyle1BoostHitValueAdd @ weaponConstantsBase + 0x5a4 [[comment("+0x5a4 tonfa_style_hit_value_scale: added to tonfaStyle1HitValueRate while the style state timer +0x14 (tonfaBoostFrames) runs")]];
-    s16 tonfaBoostFrames @ weaponConstantsBase + 0x5a6 [[comment("+0x5a6 tonfa_boost_set (from FUN_11336E00, FUN_1137F2E0): style 1 / 3 state +0x14 timer; tonfa_boost_is_active = timer > 0")]];
+    s16 tonfaBoostFrames @ weaponConstantsBase + 0x5a6 [[comment("+0x5a6 tonfa_boost_set (from tonfa_boost_tick, FUN_1137F2E0): style 1 / 3 state +0x14 timer; tonfa_boost_is_active = timer > 0")]];
     u8 gap5A8[4] @ weaponConstantsBase + 0x5a8 [[comment("+0x5a8 no direct reader found")]];
     u32 tonfaStyle1HudColor @ weaponConstantsBase + 0x5ac [[comment("+0x5ac FUN_11343970 (style 1 gauge HUD): colour of one quad (ARGB 0xFF89DFEC)")]];
     s16 tonfaStyle2HitValueRate @ weaponConstantsBase + 0x5b0 [[comment("+0x5b0 tonfa_style_hit_value_scale: style 2 hit value (+0x6C) x it")]];
     s16 tonfaStyle2GainRate @ weaponConstantsBase + 0x5b2 [[comment("+0x5b2 FUN_11325C00: style 2 gauge gain = it x the hit gain (param_2 = 0)")]];
     s16 tonfaStyle2GainRateParam2 @ weaponConstantsBase + 0x5b4 [[comment("+0x5b4 same when param_2 != 0")]];
     u8 gap5B6[2] @ weaponConstantsBase + 0x5b6 [[comment("+0x5b6 no direct reader found")]];
-    s16 tonfaStyle23LevelCheck @ weaponConstantsBase + 0x5b8 [[comment("+0x5b8 FUN_11335BF0: styles 2 / 3 need this many gauge levels (tonfa_gauge_has_levels)")]];
-    s16 tonfaTargetHitTier1 @ weaponConstantsBase + 0x5ba [[comment("+0x5ba styles 2 / 3 per-target hit count (style state +0x8 / +0x1A, tonfa_target_hit_count_add adds 1 per shell hit): FUN_11336540 needs >= it; HUD FUN_11344B50 tier 1")]];
+    s16 tonfaStyle23LevelCheck @ weaponConstantsBase + 0x5b8 [[comment("+0x5b8 tonfa_boxing_dance_levels_available: styles 2 / 3 need this many gauge levels (tonfa_gauge_has_levels)")]];
+    s16 tonfaTargetHitTier1 @ weaponConstantsBase + 0x5ba [[comment("+0x5ba styles 2 / 3 per-target hit count (style state +0x8 / +0x1A, tonfa_target_hit_count_add adds 1 per shell hit): FUN_11336540 needs >= it; HUD tonfa_style3_gauge_hud_draw tier 1")]];
     s16 tonfaActionGaugeCost @ weaponConstantsBase + 0x5bc [[comment("+0x5bc gauge spent (tonfa_gauge_spend) at the start of actions 0x39 / 0x89 / 0x8A (FUN_11340DB0) and 0x7B-0x7E (FUN_113414F0)")]];
-    s16 tonfaActionLevelCost @ weaponConstantsBase + 0x5be [[comment("+0x5be gauge levels spent (tonfa_gauge_spend_levels) by actions 0x5B-0x5D / 0x8C (FUN_11341D90) and FUN_11337CD0")]];
-    s16 tonfaTargetHitTier2 @ weaponConstantsBase + 0x5c0 [[comment("+0x5c0 per-target hit count tier: FUN_112068D0 picks effect 9 below it, 7 from it; HUD FUN_11344B50")]];
-    s16 tonfaTargetHitTier3 @ weaponConstantsBase + 0x5c2 [[comment("+0x5c2 FUN_112068D0: from it, effect 2 and FUN_11206630; FUN_11326C20 / FUN_11326DF0 animate the HUD (FUN_113366E0 >= it); FUN_11344210 / FUN_11344B50")]];
+    s16 tonfaActionLevelCost @ weaponConstantsBase + 0x5be [[comment("+0x5be gauge levels spent (tonfa_gauge_spend_levels) by actions 0x5B-0x5D / 0x8C (tonfa_level_spend_act_update) and FUN_11337CD0")]];
+    s16 tonfaTargetHitTier2 @ weaponConstantsBase + 0x5c0 [[comment("+0x5c0 per-target hit count tier: FUN_112068D0 picks effect 9 below it, 7 from it; HUD tonfa_style3_gauge_hud_draw")]];
+    s16 tonfaTargetHitTier3 @ weaponConstantsBase + 0x5c2 [[comment("+0x5c2 FUN_112068D0: from it, effect 2 and FUN_11206630; tonfa_style2_gauge_tick / FUN_11326DF0 animate the HUD (FUN_113366E0 >= it); FUN_11344210 / tonfa_style3_gauge_hud_draw")]];
     s16 tonfaTargetHitFxTier1 @ weaponConstantsBase + 0x5c4 [[comment("+0x5c4 tonfa_target_hit_fx_tier (from FUN_11336A10, FUN_11204380): count > it = tier 1")]];
     s16 tonfaTargetHitFxTier2 @ weaponConstantsBase + 0x5c6 [[comment("+0x5c6 same, tier 2")]];
     s16 tonfaTargetHitFxTier3 @ weaponConstantsBase + 0x5c8 [[comment("+0x5c8 same, tier 3")]];
-    s16 tonfaStyle2GaugeLevelSize @ weaponConstantsBase + 0x5ca [[comment("+0x5ca style 2 gauge per level (FUN_11325C00, tonfa_gauge_has_levels, tonfa_gauge_spend_levels, FUN_113347D0, FUN_11326C20, HUD FUN_11344210)")]];
+    s16 tonfaStyle2GaugeLevelSize @ weaponConstantsBase + 0x5ca [[comment("+0x5ca style 2 gauge per level (FUN_11325C00, tonfa_gauge_has_levels, tonfa_gauge_spend_levels, FUN_113347D0, tonfa_style2_gauge_tick, HUD FUN_11344210)")]];
     s16 tonfaStyle2GaugeMaxLevel @ weaponConstantsBase + 0x5cc [[comment("+0x5cc tonfa_gauge_max_level: style 2 max level")]];
     s16 tonfaStyle2GaugeMaxLevelTech4 @ weaponConstantsBase + 0x5ce [[comment("+0x5ce same with weapon_tech_get_tier(0xB) >= 4")]];
     s16 tonfaStyle2Tech4GainRate @ weaponConstantsBase + 0x5d0 [[comment("+0x5d0 FUN_11325C00: style 2 gauge gain x it with weapon_tech_get_tier(0xB) >= 4")]];
@@ -1205,9 +1205,9 @@ struct TonfaConstants {
     s16 tonfaGroundJumpLiftKickboxingKing @ weaponConstantsBase + 0x600 [[comment("+0x600 added to tonfaGroundJumpLiftFrames with Kickboxing King")]];
     s16 tonfaShellPartDamageRate @ weaponConstantsBase + 0x602 [[comment("+0x602 on_hit_effects_dispatch: part damage x it when the hit is a kind 100 shell (FUN_112054D0)")]];
     s16 tonfaMode0GaugeGainRate @ weaponConstantsBase + 0x604 [[comment("+0x604 on_hit_effects_dispatch: Tonfa hit gauge gain x it when pw +0xB28 % 3 == 0 (the mode set by tonfa_event_handler event 0x12)")]];
-    u8 tonfaMode2HitElementAdd @ weaponConstantsBase + 0x606 [[comment("+0x606 FUN_11204580 (kind 100 shell init): hit +0x89 += it when pw +0xB28 % 3 == 2")]];
-    u8 tonfaCameraShakeAlt @ weaponConstantsBase + 0x607 [[comment("+0x607 camera_shake_request kind: tonfa_event_handler event 0x15 with param bit 0, FUN_113379D0")]];
-    u8 tonfaCameraShake @ weaponConstantsBase + 0x608 [[comment("+0x608 camera_shake_request kind: event 0x15 otherwise, FUN_1133A4F0, FUN_1133A540, FUN_112068D0")]];
+    u8 tonfaMode2HitElementAdd @ weaponConstantsBase + 0x606 [[comment("+0x606 shell_k100_i (kind 100 shell init): hit +0x89 += it when pw +0xB28 % 3 == 2")]];
+    u8 tonfaCameraShakeAlt @ weaponConstantsBase + 0x607 [[comment("+0x607 camera_shake_request kind: tonfa_event_handler event 0x15 with param bit 0, tonfa_attack_bounce_check")]];
+    u8 tonfaCameraShake @ weaponConstantsBase + 0x608 [[comment("+0x608 camera_shake_request kind: event 0x15 otherwise, FUN_1133A4F0, tonfa_air_dive_act_update, FUN_112068D0")]];
     u8 gap609[1] @ weaponConstantsBase + 0x609 [[comment("+0x609 no direct reader found")]];
     s16 tonfaNoGaugeCostFrames[3] @ weaponConstantsBase + 0x60a [[comment("+0x60a tonfa_status_hit_no_cost_frames_add (Monster_Status_ApplyHitEffect, by level up to 2): added to SkillWork +0x1E2 of every Tonfa player in the stage; while it is not 0, tonfa_gauge_spend spends no gauge")]];
     EvadeDistanceF tonfaEvadeDistance[3] @ weaponConstantsBase + 0x610 [[comment("+0x610 FUN_1133C730 (tonfa actions 0x91-0x94): [0] action 0x91, [1] 0x94, [2] 0x92 / 0x93")]];
@@ -1293,7 +1293,7 @@ struct SafValues {
     s16 binHitGain [[comment("[28] saf_bin_hit_gauge_gain (switchaxe_bin_projectile_update, phial shot hit on a monster): gauge gain, styles 0-2")]];
     s16 binHitGainStyle3 [[comment("[29] same, style 3")]];
     s16 binHitGauge2GainStyle3 [[comment("[30] same, style 3 second gauge")]];
-    s16 event12StaminaCost [[comment("[31] SAF event 12 (saf_ev12_stamina_cost): stamina spent (FUN_10A996A0), halved at weapon_tech_get_tier(0xC) >= 4")]];
+    s16 event12StaminaCost [[comment("[31] SAF event 12 (saf_ev12_stamina_cost): stamina spent (player_stamina_cost_apply_skills), halved at weapon_tech_get_tier(0xC) >= 4")]];
     s16 event12BuffTimerDrain [[comment("[32] same event: frames removed from the Dash Juice timer (+0xB74) and SkillWork +0x2B6")]];
     s16 mode2NoBounceSharpnessTier [[comment("[33] saf_hit_landed_update (hit landed, weapon sub-class 1): in switch axe mode 2 the motion is cut (hitstop cleared, action reset) when the sharpness colour tier is below it")]];
     s16 actionCondWork19Limit [[comment("[34] saf_cond_work19_below_limit (SAF weapon action condition): returns 2 while SAF work +0x19 (saf_work19_get) is below it")]];
@@ -1302,7 +1302,7 @@ struct SafValues {
     s16 chargeLevel2Frames [[comment("[37] same, level 2 (level 1 from a fraction of it)")]];
     s16 aimYawStep [[comment("[38] saf_aim_toward_target (actions 0x67 / 0x94): max yaw step per frame toward the target (player_turn_and_step_toward_target)")]];
     s16 styles13ElementStatusRate [[comment("[39] saf_styles13_element_status_scale: styles 1 / 3, actions 0x74 / 0x75 / 0x7A / 0x9B-0x9D (FUN_103168C0): the hit status (+0x80) and element (+0x8C) values x it per mille")]];
-    s16 counterTier3 [[comment("[40] saf_counter_tier: styles 2 / 3 counter (SAF work +0x38 / +0x3A, saf_counter_ptr) >= it = tier 3 (switchaxe_bin_spawn_fx, FUN_1031FB80)")]];
+    s16 counterTier3 [[comment("[40] saf_counter_tier: styles 2 / 3 counter (SAF work +0x38 / +0x3A, saf_counter_ptr) >= it = tier 3 (switchaxe_bin_spawn_fx, saf_motion_fx_5b0_charge_release)")]];
     s16 counterTier2 [[comment("[41] same, tier 2")]];
     s16 counterTier1 [[comment("[42] same, tier 1")]];
     s16 event15Gain1 [[comment("[43] SAF event 15 (saf_ev15_gauge_gain) argument 1, style 2: gauge gain (saf_gauge_add_by_style)")]];
@@ -1348,7 +1348,7 @@ struct SafHudPartTransformSet {
 };
 
 struct SafMotionRow {
-    s16 motionId [[comment("sorted key: the motion that starts (pw +0x32C, saf_motion_start_submode from FUN_10A73030)")]];
+    s16 motionId [[comment("sorted key: the motion that starts (pw +0x32C, saf_motion_start_submode from weapon_motion_start_dispatch)")]];
     u8 submode [[comment("index into 0x11926D30 for player_weapon_submode_value_set (FUN_1032ACE0); 0 = none")]];
     u8 submodeMode2 [[comment("used instead in switch axe mode 2 (SAF work +0x4, FUN_10314000)")]];
     s16 syncFrameOffset [[comment("added to the motion start frame for the sync message (entity_hit_message_queue_push)")]];
@@ -1358,12 +1358,12 @@ struct SafMotionRow {
 struct SafHitstopOverride {
     u8 hitstopFrames [[comment("weapon_melee_hitstop_frames_get: replaces weaponDamageCoefficients +0xBC while saf_hitstop_override_active (SAF in switch axe mode 2, or action 8 / 9)")]];
     u8 hitstopReduction [[comment("weapon_melee_hitstop_reduction_get: replaces +0xBD")]];
-    u8 hitstopParamBE [[comment("FUN_108BBFD0 (on_hit_effects_dispatch, after the hitstop reduction): replaces +0xBE")]];
+    u8 hitstopParamBE [[comment("fencing_hitstop_frames_get (on_hit_effects_dispatch, after the hitstop reduction): replaces +0xBE")]];
     u8 fencingHitSound [[comment("weapon_fencing_bonus_hit_sound_param_get: replaces +0xBF")]];
 };
 
 struct SafAiParams {
-    s16 rangeCheckMode [[comment("ai_saf_in_attack_range / ai_saf_pick_action (NPC hunter AI, master AI tick FUN_113B9320): 0 = distance to the anchor (resolve_entity_anchor_position), else FUN_113C4A00")]];
+    s16 rangeCheckMode [[comment("ai_saf_in_attack_range / ai_saf_pick_action (NPC hunter AI, master AI tick ai_hunter_master_tick): 0 = distance to the anchor (resolve_entity_anchor_position), else ai_hunter_target_point_offset_get")]];
     s16 engageDistanceAlt [[comment("ai_weapon_engage_distance (weapon class 0xC): distance returned when FUN_113BB400")]];
     s16 engageDistance [[comment("same, otherwise outside switch axe mode 2")]];
     s16 engageDistanceMode2 [[comment("same, switch axe mode 2")]];

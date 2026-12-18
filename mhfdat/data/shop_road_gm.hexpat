@@ -7,8 +7,8 @@
 // Road Gm shops (header 0x90C, 0x924, 0x920; mhfpac pGmShopTexts [1] "Purchase
 // for %dGm?", [5] "%7d Gm"): road_gm_shop_get_table picks the table from the
 // local player action: 0 / 0xD6 the Felyne Gm shop (0x90C, set by em134 Felyne2
-// in FUN_10DDB6E0), 0 / 0xD7 the Blue NPC Gm shop (0x924, set by em135 in
-// FUN_10DDCDF0), 0 / 0xF9 header 0xB10. Counts: extraCounters +0 and +4.
+// in em134_act0_update), 0 / 0xD7 the Blue NPC Gm shop (0x924, set by em135 in
+// em135_act0_update), 0 / 0xF9 header 0xB10. Counts: extraCounters +0 and +4.
 // road_gm_shop_count_items / road_gm_shop_get_item list a row when the s8
 // gMazeTower +0xC (0-3) bit of mazeTowerTierMask is set (or gMazeTower is null
 // or the value is outside 0-3) and stockGroupMask AND road_gm_shop_stock_mask
@@ -26,6 +26,6 @@ struct RoadGmShopItem {
     u16 unk06 [[comment("no reader")]];
 };
 
-RoadGmShopItem felyneGmShop[std::mem::read_unsigned(header.ptrs.extraCounters, 2)] @ header.ptrs.felyneGmShop [[name("Felyne Gm Shop")]];
-RoadGmShopItem blueNpcGmShop[std::mem::read_unsigned(header.ptrs.extraCounters + 4, 2)] @ header.ptrs.blueNpcGmShop [[name("Blue NPC Gm Shop")]];
+RoadGmShopItem felyneGmShop[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts, 2)] @ header.ptrs.felyneGmShop [[name("Felyne Gm Shop")]];
+RoadGmShopItem blueNpcGmShop[std::mem::read_unsigned(header.ptrs.roadTowerTableCounts + 4, 2)] @ header.ptrs.blueNpcGmShop [[name("Blue NPC Gm Shop")]];
 u8 felyneGmShopStockRolls[16] @ header.ptrs.felyneGmShopStockRolls [[name("Felyne Gm Shop Stock Rolls"), comment("Stock group weights in percent; cumulative over a 1-100 roll")]];

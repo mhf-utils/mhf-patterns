@@ -88,7 +88,7 @@ struct ptr_table {
     ptr pSpecialQuestLuckRollRows;
     u32 catDecoRecipeCount;
     ptr pCatDecoRecipes;
-    u32 skillTreeRowCount;
+    u32 skillTreeRowCount [[comment("Rows + 1: counts the 0xFFFF end row (no reader)")]];
     ptr pSkillTrees;
     ptr pMytraAdventures;
     ptr pMytraShopItems0;

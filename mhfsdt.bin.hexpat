@@ -8,10 +8,10 @@ const s32 TARGET_ID = 306;
 const s32 TARGET_SUB = -1;
 const s32 TARGET_ROW = -1;
 
-//#define __DATA_SHELL_ROWS_A 1
-//#define __DATA_SHELL_ROWS_B 1
+//#define __DATA_SHELL_ATTACKS 1
+//#define __DATA_SHELL_TUNING 1
 //#define __DATA_HIT_VOLUMES 1
-//#define __DATA_RECORDS_D 1
-//#define __DATA_TARGET 1
+//#define __DATA_OWNER_TUNING 1
+//#define __DATA_SINGLE_OWNER_VIEW 1
 
 #include <mhfsdt/index.hexpat>

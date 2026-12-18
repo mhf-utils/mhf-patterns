@@ -6,7 +6,7 @@
 
 // =======================
 // Stage objects placed at quest start (ExcuteLayoutCreate, from gGame11 through
-// FUN_1139B6E0 / FUN_1139B750). Header 0x2BC gives each stage its object budget
+// stage_objects_layout_init / FUN_1139B750). Header 0x2BC gives each stage its object budget
 // and its range of points in header 0x2B0. Categories are placed in the order
 // 1, 2, 0: category 1 places 2 objects (6 tries each, its own random seed),
 // category 2 one object (3 tries), category 0 a random share of the budget left
@@ -45,8 +45,8 @@ enum StageObjectPointShape : s16 {
 
 enum StageObjectCategory : u16 {
     Common = 0, // results 400-409, 1200 and 1208 are checked against the objects already placed (stage_objects_count_result counts)
-    StageState = 1, // balloons: result 299 + v allowed when the stage's server value v (FUN_108E4650) is 1-5
-    ScoreLevel = 2 // result 305 + s allowed when s = FUN_108E4800 (a score / 8 or 10) is 0-5
+    StageState = 1, // balloons: result 299 + v allowed when the stage's server value v (stage_server_value_get) is 1-5
+    ScoreLevel = 2 // result 305 + s allowed when s = stage_objects_score_level (a score / 8 or 10) is 0-5
 };
 
 struct StageObjectPoint {
@@ -109,7 +109,7 @@ StageObjectPoint stageObjectPoints[1419] @ header.ptrs.stageObjectPoints [[name(
 StageObjectPicks stageObjectPicks @ header.ptrs.stageObjectPicks [[name("Stage Object Picks")]];
 
 // Companion stage points (header 0x8C8): where an entity tied to an owner
-// player (entity +0x522; one of the kinds run by FUN_10AC6030, not identified)
+// player (entity +0x522; one of the kinds run by npc_quest_ending_actor_tick, not identified)
 // is put in the owner's stage, facing lookAt. companion_place_by_state
 // (owner state 2-7) and companion_place_by_index (state 0xE + n: the n-th
 // point of the stage) pick a point of the stage; companion_stage_point_count
@@ -125,12 +125,12 @@ CompanionStagePoint companionStagePoints[importantNums.numCompanionStagePoints] 
 
 // Base camp NPC points (header 0x8CC): where the quest host's base camp NPC
 // (entity types 0xE-0x10, model npc\npc_14 / 15 / 16 by the host's per-player
-// block byte +5) stands. base_camp_npc_spawn (from FUN_10AC62B0 at quest start)
+// block byte +5) stands. base_camp_npc_spawn (from stage_load_npc_spawn_all at quest start)
 // spawns it only when base_camp_npc_is_disabled is 0 (not a sleep, arcade,
 // tutorial, weapon-restriction or special quest), the current stage has a row
 // and that byte is set; base_camp_npc_init (npc_entity_init_state, types
 // 0xE-0x10) copies the row's position and rotation, scale 1.0 / 0.94 / 0.88 by
-// kind. It is unloaded on the first area change (FUN_10AC6480). Every listed
+// kind. It is unloaded on the first area change (stage_npc_spawn_slots_release). Every listed
 // stage is a base camp. Which NPC it is in game is not traced. Ends at stage -1.
 struct BaseCampNpcPoint {
     s16 stage [[format("stageIdName"), comment("Compared with GameWork +0x14 (current stage)")]];
